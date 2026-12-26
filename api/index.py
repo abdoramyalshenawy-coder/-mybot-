@@ -2,7 +2,7 @@ import os,json,requests,random,string,re,base64,html
 from http.server import BaseHTTPRequestHandler
 TOKEN=os.environ.get("BOT_TOKEN");GROQ_KEY=os.environ.get("GROQ_KEY");CH=os.environ.get("BOT_CHANNEL","@abdo13136");API=f"https://api.telegram.org/bot{TOKEN}";AID=int(os.environ.get("ADMIN_ID","0"));AU=os.environ.get("ADMIN_USER","@ABDOMOTAWER");PN=os.environ.get("PAY_NUMBER","01000000000");PNA=os.environ.get("PAY_NAME","Ahmed")
 BAN=set();ACC=set([AID]);LANG={};ST={};ACT={};LIVE={};VID={};VCNT={};FEATURES={}
-MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي"}
+MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي","choose":"🎲 اختارك"}
 def is_act(u,k=None):
     if u==AID: return True
     if k is None: return u in ACT and len(ACT.get(u,set()))>0
@@ -27,7 +27,7 @@ def main_kb(cid=None):
 def back_kb(cid=None): return {"inline_keyboard":[[{"text":T(cid)[13],"callback_data":"menu"}]]}
 def pay_txt(cid,k): t=T(cid);return f"{NA[k]}\n\n💰 {t[15]}: {PR[k]} ج\n\n💳 {t[16]}:\n📱 {PN}\n👤 {t[17]}: {PNA}\n\n{t[18]}"
 def pay_kb(cid,k): return {"inline_keyboard":[[{"text":T(cid)[19],"callback_data":f"transferred_{k}"}],[{"text":T(cid)[13],"callback_data":"menu"}]]}
-def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🎵 فيديو لصوت","callback_data":"toaudio"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🎵 فيديو لصوت","callback_data":"toaudio"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🎲 اختارك","callback_data":"more_choose"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def pubg_kb(): return {"inline_keyboard":[[{"text":"60 شدة - 60 ج","callback_data":"uc60"},{"text":"325 شدة - 275 ج","callback_data":"uc325"}],[{"text":"660 شدة - 560 ج","callback_data":"uc660"},{"text":"1800 شدة - 1370 ج","callback_data":"uc1800"}],[{"text":"3850 شدة - 2730 ج","callback_data":"uc3850"},{"text":"8100 شدة - 5375 ج","callback_data":"uc8100"}],[{"text":"سيزون 50 - 335 ج","callback_data":"season50"},{"text":"سيزون 100 - 670 ج","callback_data":"season100"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def lessons_kb(pg=1):
     s=(pg-1)*10+1;e=min(pg*10,100);r=[];i=s
@@ -149,6 +149,7 @@ class handler(BaseHTTPRequestHandler):
                 r.append([{"text":"🔙 رجوع","callback_data":"menu"}]);self.edit(cid,mid,"✨ المزيد - 20 خاصية:\nدوس على أي واحدة:",{"inline_keyboard":r});return
             if d.startswith("more_"):
                 k=d.replace("more_","")
+                if k=="choose": ST[cid]="choose";self.edit(cid,mid,"🎲 اختارك:\nابعتلي خيارين كده:\nاحمد | محمد\nاو: احمد و محمد",back_kb(cid));return
                 if k=="zakhrafa": ST[cid]="zakhrafa";self.edit(cid,mid,"✨ ابعت النص وهزخرفهولك.",back_kb(cid));return
                 if k=="tts": ST[cid]="tts";self.edit(cid,mid,"🔊 ابعت النص وهحوله لصوت.",back_kb(cid));return
                 if k=="v2a": ST[cid]="toaudio";self.edit(cid,mid,"🎵 ابعت فيديو وهحوله لصوت.",back_kb(cid));return
@@ -278,6 +279,7 @@ class handler(BaseHTTPRequestHandler):
                     res=eval(text,{"__builtins__":{}});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🧮 النتيجة: {res}","reply_markup":daily_kb()})
                 except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"غلط، جرب: 5+5*2","reply_markup":daily_kb()})
                 return
+            if s=="choose": ST.pop(cid,None);opts=[o.strip() for o in re.split(r'\||,| و | او ',text) if o.strip()];requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🎲 اخترت لك: {random.choice(opts)}" if opts else "ابعتلي خيارين كده: احمد | محمد","reply_markup":daily_kb()});return
             if s=="zakhrafa": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✨ الزخرفة:\n✦ {text} ✦\n★ {text} ★","reply_markup":back_kb(cid)});return
             if s=="tts": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🔊 هحول النص ده لصوت:\n{text}\nافتح: https://ttsmp3.com","reply_markup":back_kb(cid)});return
             if s=="aiimg": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🎨 وصف الصورة:\n{text}","reply_markup":back_kb(cid)});return
