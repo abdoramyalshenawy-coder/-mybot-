@@ -49,8 +49,14 @@ def talk(t):
     if "ازيك" in tl or "عامل ايه" in tl: return "انا تمام يا معلم 😎 قولي عايز تعدل ايه؟ مثال: عدل سعر حماية الهاتف لـ 200"
     if "شكرا" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
     return "تمام يا معلم 👍 قولي اعمل ايه؟ مثال: ضيف خاصية اسرار بتعمل نصايح / ضيف نكتة ... / عدل سعر ..."
-def amaya(cid,text):
-    t=text.lower().strip();orig=text.strip()
+def talk(t):
+    try:
+        r=requests.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":"Bearer "+os.environ.get("GROQ_KEY","")},json={"model":"openai/gpt-oss-20b","messages":[{"role":"system","content":"انت مساعد ذكي وصديق للمطور، رد بالعامية المصرية وباختصار ووضوح"},{"role":"user","content":t}]},timeout=30).json()
+        return r["choices"][0]["message"]["content"]
+    except Exception as e:
+        return "حصل خطأ في الذكاء، اتأكد من مفتاح GROQ_KEY"def amaya(cid,text):
+   def amaya(cid,text):
+       t=text.lower().strip();orig=text.strip()
     if ("ضيف" in t or "اعمل" in t or "زود" in t) and "خاصية" in t:
         txt=orig
         for w in ["ضيف خاصية","اعمل خاصية","زود خاصية","ضيف","اعمل","زود","خاصية"]: txt=txt.replace(w,"").strip()
