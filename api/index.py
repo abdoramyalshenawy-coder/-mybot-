@@ -21,12 +21,38 @@ def build():
 LES=build()
 LN={"ar":"🇪🇬 عربي","en":"🇺🇸 English","fr":"🇫🇷 Français","es":"🇪🇸 Español","de":"🇩🇪 Deutsch","it":"🇮🇹 Italiano","pt":"🇵🇹 Português","ru":"🇷🇺 Русский","tr":"🇹🇷 Türkçe","hi":"🇮🇳 हिन्दी"}
 LANG_KB={"inline_keyboard":[[{"text":LN["ar"],"callback_data":"lang_ar"},{"text":LN["en"],"callback_data":"lang_en"}],[{"text":LN["fr"],"callback_data":"lang_fr"},{"text":LN["es"],"callback_data":"lang_es"}],[{"text":LN["de"],"callback_data":"lang_de"},{"text":LN["it"],"callback_data":"lang_it"}],[{"text":LN["pt"],"callback_data":"lang_pt"},{"text":LN["ru"],"callback_data":"lang_ru"}],[{"text":LN["tr"],"callback_data":"lang_tr"},{"text":LN["hi"],"callback_data":"lang_hi"}]]}
+# [lessons,daily,phone,social,link,py,all,pes,pubg,charge,video,pay,chan,back,menu,price,transfer,name,screenshot,transferred]
+TR={
+"ar":["📚 الدروس","🛠️ الأدوات","🔒 حماية هاتف","🛡️ حماية سوشيال","🔍 كاشف روابط","🐍 بايثون","🔥 شامل","⚽ بيس","🎮 بابجي","🎮 شحن بابجي","🎬 صانع فيديوهات - 5 مجاني","💳 طرق الدفع","📢 قناتنا","🔙 رجوع","اختار من القايمة 👇","السعر","حول على الرقم ده","متسجل باسم","حول وهات سكرين 📸","📩 أنا حولت - ابعت السكرين"],
+"en":["📚 Lessons","🛠️ Tools","🔒 Phone","🛡️ Social","🔍 Link","🐍 Python","🔥 Full","⚽ PES","🎮 PUBG","🎮 PUBG Charge","🎬 Video Maker - 5 Free","💳 Payment","📢 Channel","🔙 Back","Choose 👇","Price","Transfer to","Registered as","Transfer and send screenshot 📸","📩 I Transferred - Send Screenshot"],
+"fr":["📚 Leçons","🛠️ Outils","🔒 Téléphone","🛡️ Social","🔍 Lien","🐍 Python","🔥 Tout","⚽ PES","🎮 PUBG","🎮 Recharge PUBG","🎬 Créateur Vidéo - 5 Gratuits","💳 Paiement","📢 Chaîne","🔙 Retour","Choisir 👇","Prix","Transférer à","Enregistré sous","Transférez et envoyez capture 📸","📩 J'ai transféré - Envoyer capture"],
+"es":["📚 Lecciones","🛠️ Herramientas","🔒 Teléfono","🛡️ Social","🔍 Enlace","🐍 Python","🔥 Todo","⚽ PES","🎮 PUBG","🎮 Recarga PUBG","🎬 Creador Video - 5 Gratis","💳 Pago","📢 Canal","🔙 Atrás","Elegir 👇","Precio","Transferir a","Registrado como","Transfiere y envía captura 📸","📩 Transferí - Enviar captura"],
+"de":["📚 Lektionen","🛠️ Tools","🔒 Handy","🛡️ Social","🔍 Link","🐍 Python","🔥 Alles","⚽ PES","🎮 PUBG","🎮 PUBG Aufladen","🎬 Video Maker - 5 Kostenlos","💳 Zahlung","📢 Kanal","🔙 Zurück","Wählen 👇","Preis","Überweisen an","Registriert als","Überweisen und Screenshot senden 📸","📩 Ich habe überwiesen - Screenshot senden"],
+"it":["📚 Lezioni","🛠️ Strumenti","🔒 Telefono","🛡️ Social","🔍 Link","🐍 Python","🔥 Tutto","⚽ PES","🎮 PUBG","🎮 Ricarica PUBG","🎬 Creatore Video - 5 Gratis","💳 Pagamento","📢 Canale","🔙 Indietro","Scegli 👇","Prezzo","Trasferisci a","Registrato come","Trasferisci e invia screenshot 📸","📩 Ho trasferito - Invia screenshot"],
+"pt":["📚 Aulas","🛠️ Ferramentas","🔒 Telefone","🛡️ Social","🔍 Link","🐍 Python","🔥 Tudo","⚽ PES","🎮 PUBG","🎮 Recarga PUBG","🎬 Criador Vídeo - 5 Grátis","💳 Pagamento","📢 Canal","🔙 Voltar","Escolher 👇","Preço","Transferir para","Registrado como","Transfira e envie print 📸","📩 Transferi - Enviar print"],
+"ru":["📚 Уроки","🛠️ Инструменты","🔒 Телефон","🛡️ Соцсети","🔍 Ссылка","🐍 Python","🔥 Всё","⚽ PES","🎮 PUBG","🎮 Пополнение PUBG","🎬 Создатель Видео - 5 Бесплатно","💳 Оплата","📢 Канал","🔙 Назад","Выбрать 👇","Цена","Перевести на","Зарегистрирован как","Переведи и пришли скрин 📸","📩 Я перевёл - Прислать скрин"],
+"tr":["📚 Dersler","🛠️ Araçlar","🔒 Telefon","🛡️ Sosyal","🔍 Bağlantı","🐍 Python","🔥 Tümü","⚽ PES","🎮 PUBG","🎮 PUBG Yükle","🎬 Video Yapıcı - 5 Ücretsiz","💳 Ödeme","📢 Kanal","🔙 Geri","Seç 👇","Fiyat","Transfer et","Kayıtlı isim","Transfer et ve ekran görüntüsü gönder 📸","📩 Transfer Ettim - Görüntü Gönder"],
+"hi":["📚 पाठ","🛠️ उपकरण","🔒 फोन","🛡️ सोशल","🔍 लिंक","🐍 पायथन","🔥 सब कुछ","⚽ PES","🎮 PUBG","🎮 PUBG रिचार्ज","🎬 वीडियो मेकर - 5 फ्री","💳 भुगतान","📢 चैनल","🔙 वापस","चुनें 👇","कीमत","पर ट्रांसफर करें","के नाम पर","ट्रांसफर करें और स्क्रीनशॉट भेजें 📸","📩 मैंने ट्रांसफर किया - स्क्रीनशॉट भेजें"]}
+def T(cid): return TR.get(LANG.get(cid,"ar"),TR["ar"])
+DISC_T={
+"ar":"⚠️ تحذير مهم:\nالبوت للحماية والاختراق الأخلاقي فقط، للخير بس.\nأي بنت هي أختك أو أمك أو مراتك أو بنتك.\nاللي ما ترضاهوش على أختك أو أمك أو بنتك، ما ترضاهوش على بنات الناس.\nفمتعملش حاجة حرام.\nأي استخدام في الشر حرام ومخالف للقانون، وانت اللي هتتحاسب.\nالمطور بريء.\nموافق ولا مش موافق؟\nالأدمن: "+AU,
+"en":"⚠️ Warning:\nFor protection and ethical hacking only, for good only.\nAny girl is your sister, mother, wife or daughter.\nWhat you don't accept for your sister, mother or daughter, don't accept for other girls.\nDon't do haram.\nMisuse is illegal, you are responsible.\nDeveloper innocent.\nAgree?\nAdmin: "+AU,
+"fr":"⚠️ Avertissement:\nProtection et hacking éthique seulement, pour le bien.\nToute fille est ta sœur, mère, femme ou fille.\nCe que tu n'acceptes pas pour ta sœur, mère ou fille, ne l'accepte pas pour les autres filles.\nNe fais pas haram.\nAbus illégal, tu es responsable.\nDéveloppeur innocent.\nD'accord?\nAdmin: "+AU,
+"es":"⚠️ Advertencia:\nSolo protección y hacking ético, para bien.\nToda chica es tu hermana, madre, esposa o hija.\nLo que no aceptas para tu hermana, madre o hija, no lo aceptes para otras chicas.\nNo hagas haram.\nMal uso ilegal, eres responsable.\nDesarrollador inocente.\n¿De acuerdo?\nAdmin: "+AU,
+"de":"⚠️ Warnung:\nNur Schutz und ethisches Hacking, nur für Gutes.\nJedes Mädchen ist deine Schwester, Mutter, Frau oder Tochter.\nWas du für deine Schwester, Mutter oder Tochter nicht akzeptierst, akzeptiere nicht für andere Mädchen.\nMach kein Haram.\nMissbrauch illegal, du bist verantwortlich.\nEntwickler unschuldig.\nEinverstanden?\nAdmin: "+AU,
+"it":"⚠️ Avviso:\nSolo protezione e hacking etico, solo per il bene.\nOgni ragazza è tua sorella, madre, moglie o figlia.\nQuello che non accetti per tua sorella, madre o figlia, non accettarlo per le altre ragazze.\nNon fare haram.\nAbuso illegale, sei responsabile.\nSviluppatore innocente.\nD'accordo?\nAdmin: "+AU,
+"pt":"⚠️ Aviso:\nSó proteção e hacking ético, só para o bem.\nToda menina é sua irmã, mãe, esposa ou filha.\nO que você não aceita para sua irmã, mãe ou filha, não aceite para outras meninas.\nNão faça haram.\nUso indevido ilegal, você é responsável.\nDesenvolvedor inocente.\nConcorda?\nAdmin: "+AU,
+"ru":"⚠️ Предупреждение:\nТолько защита и этичный хакинг, только для добра.\nЛюбая девушка - твоя сестра, мать, жена или дочь.\nЧто не принимаешь для сестры, матери или дочери, не принимай для других девушек.\nНе делай харам.\nЗлоупотребление незаконно, ты ответственен.\nРазработчик невиновен.\nСогласен?\nAdmin: "+AU,
+"tr":"⚠️ Uyarı:\nSadece koruma ve etik hacking, sadece iyilik için.\nHer kız senin kız kardeşin, annen, eşin veya kızın.\nKız kardeşin, annen veya kızın için kabul etmediğini, başka kızlar için de kabul etme.\nHaram yapma.\nKötüye kullanım yasa dışı, sorumlusun.\nGeliştirici masum.\nKabul ediyor musun?\nAdmin: "+AU,
+"hi":"⚠️ चेतावनी:\nसिर्फ सुरक्षा और एथिकल हैकिंग के लिए, सिर्फ भलाई के लिए।\nहर लड़की तुम्हारी बहन, माँ, पत्नी या बेटी है।\nजो तुम अपनी बहन, माँ या बेटी के लिए स्वीकार नहीं करते, वो दूसरों की लड़कियों के लिए भी स्वीकार मत करो।\nहराम मत करो।\nदुरुपयोग अवैध है, तुम जिम्मेदार हो।\nडेवलपर निर्दोष है।\nसहमत हो?\nAdmin: "+AU}
 def main_kb(cid=None):
+    t=T(cid)
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
-    return {"inline_keyboard":[[{"text":p("📚 الدروس","📚 الدروس - 100 ج","lessons"),"callback_data":"lessons"},{"text":p("🛠️ الأدوات","🛠️ الأدوات - 10 ج","daily"),"callback_data":"daily"}],[{"text":p("🔒 حماية هاتف","🔒 حماية هاتف - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p("🛡️ حماية سوشيال","🛡️ حماية سوشيال - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p("🔍 كاشف روابط","🔍 كاشف روابط - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p("🐍 بايثون","🐍 بايثون - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p("🔥 شامل","🔥 شامل - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p("⚽ بيس","⚽ بيس - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p("🎮 بابجي","🎮 بابجي - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":"🎮 شحن بابجي","callback_data":"pubg_charge"}],[{"text":"🎬 صانع فيديوهات - 5 مجاني","callback_data":"video_maker"}],[{"text":"💳 طرق الدفع","callback_data":"payment"},{"text":"📢 قناتنا","url":"https://t.me/abdo13136"}]]}
-def back_kb(): return {"inline_keyboard":[[{"text":"🔙 رجوع","callback_data":"menu"}]]}
-def pay_txt(k): return f"{NA[k]}\n\n💰 السعر: {PR[k]} ج\n\n💳 حول على الرقم ده:\n📱 {PN}\n👤 متسجل باسم: {PNA}\n\nحول وهات سكرين 📸"
-def pay_kb(k): return {"inline_keyboard":[[{"text":"📩 أنا حولت - ابعت السكرين","callback_data":f"transferred_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+    return {"inline_keyboard":[[{"text":p(t[0],t[0]+" - 100 ج","lessons"),"callback_data":"lessons"},{"text":p(t[1],t[1]+" - 10 ج","daily"),"callback_data":"daily"}],[{"text":p(t[2],t[2]+" - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p(t[3],t[3]+" - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p(t[4],t[4]+" - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p(t[5],t[5]+" - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p(t[6],t[6]+" - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p(t[7],t[7]+" - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p(t[8],t[8]+" - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":t[9],"callback_data":"pubg_charge"}],[{"text":t[10],"callback_data":"video_maker"}],[{"text":t[11],"callback_data":"payment"},{"text":t[12],"url":"https://t.me/abdo13136"}]]}
+def back_kb(cid=None): return {"inline_keyboard":[[{"text":T(cid)[13],"callback_data":"menu"}]]}
+def pay_txt(cid,k):
+    t=T(cid);return f"{NA[k]}\n\n💰 {t[15]}: {PR[k]} ج\n\n💳 {t[16]}:\n📱 {PN}\n👤 {t[17]}: {PNA}\n\n{t[18]}"
+def pay_kb(cid,k): return {"inline_keyboard":[[{"text":T(cid)[19],"callback_data":f"transferred_{k}"}],[{"text":T(cid)[13],"callback_data":"menu"}]]}
 def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID بتاعي","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🎵 فيديو لصوت","callback_data":"toaudio"}],[{"text":"🗣️ ترجمة مباشرة","callback_data":"live"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def pubg_kb(): return {"inline_keyboard":[[{"text":"60 شدة - 60 ج","callback_data":"uc60"},{"text":"325 شدة - 275 ج","callback_data":"uc325"}],[{"text":"660 شدة - 560 ج","callback_data":"uc660"},{"text":"1800 شدة - 1370 ج","callback_data":"uc1800"}],[{"text":"3850 شدة - 2730 ج","callback_data":"uc3850"},{"text":"8100 شدة - 5375 ج","callback_data":"uc8100"}],[{"text":"سيزون 50 - 335 ج","callback_data":"season50"},{"text":"سيزون 100 - 670 ج","callback_data":"season100"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def lessons_kb(pg=1):
@@ -43,7 +69,6 @@ def lessons_kb(pg=1):
 def steps_kb(k,idx,tot):
     if idx<tot-1: return {"inline_keyboard":[[{"text":"✅ عملتها - اللي بعدها ➡️","callback_data":f"prot_next_{k}_{idx+1}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
-DISC=f"⚠️ تحذير مهم - اقراه كويس:\n\nالبوت ده للحماية والاختراق الأخلاقي فقط، مش للأذى، وللخير بس.\n\nأي بنت هي أختك أو أمك أو مراتك أو بنتك.\n\nاللي ما ترضاهوش على أختك أو أمك أو بنتك، ما ترضاهوش على بنات الناس.\n\nفمتعملش حاجة حرام.\n\nأي استخدام في الشر حرام ومخالف للقانون، وانت اللي هتتحاسب عليه.\n\nالمطور بريء من أي مشكلة تحصل بسبب حد استخدم الطريق غلط، المطور مالوش دعوة بيه.\n\nانت موافق ولا مش موافق؟\n\nالأدمن: {AU}"
 def talk(t):
     tl=t.lower()
     if "يا ابني" in tl or "يا بوت" in tl or "ازيك" in tl or "عامل ايه" in tl: return "نعم يا معلم 😎\nانا معاك، عايز تعدل ايه؟ ابعت /helpadmin"
@@ -127,8 +152,8 @@ class handler(BaseHTTPRequestHandler):
                 if cid==AID or is_mem(cid) or is_act(cid): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك / Choose language 👇","reply_markup":LANG_KB})
                 else: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"لسه مش مشترك، اشترك الأول 👇","reply_markup":{"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]}})
                 return
-            if d.startswith("lang_"): LANG[cid]=d.replace("lang_","");self.edit(cid,mid,DISC,{"inline_keyboard":[[{"text":"✅ موافق","callback_data":"accept"},{"text":"❌ مش موافق","callback_data":"reject"}]]});return
-            if d=="accept": ACC.add(cid);self.edit(cid,mid,"✅ تمام، انت وافقت.\n\nاختار من القايمة 👇",main_kb(cid));return
+            if d.startswith("lang_"): LANG[cid]=d.replace("lang_","");self.edit(cid,mid,DISC_T.get(LANG[cid],DISC_T["ar"]),{"inline_keyboard":[[{"text":"✅ موافق","callback_data":"accept"},{"text":"❌ مش موافق","callback_data":"reject"}]]});return
+            if d=="accept": ACC.add(cid);self.edit(cid,mid,"✅ تمام، انت وافقت.\n\n"+T(cid)[14],main_kb(cid));return
             if d=="reject":
                 if cid in ACC: ACC.remove(cid)
                 self.edit(cid,mid,"❌ انت مش موافق.\nالبوت مش هيشتغل معاك.\nلو غيرت رأيك دوس /start تاني.",{"inline_keyboard":[[{"text":"🔄 ابدأ من الأول","callback_data":"restart"}]]});return
@@ -136,45 +161,45 @@ class handler(BaseHTTPRequestHandler):
             if cid not in ACC and cid!=AID: self.edit(cid,mid,"⚠️ لازم توافق على التحذير الأول.\nدوس /start",{"inline_keyboard":[[{"text":"🔄 ابدأ من الأول","callback_data":"restart"}]]});return
             if d.startswith("confirm_yes_"):
                 p=d.split("_");u=int(p[2]);k="_".join(p[3:]);PEND[u]=k;n=NA.get(k,k);pr=PR.get(k,0)
-                if k.startswith("uc") or k.startswith("season"): ST[u]=f"pubg_id_{k}";requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ الفلوس وصلت! {n}\nابعت ID بابجي."});self.edit(cid,mid,f"✅ أكدت {pr} ج من {u}",back_kb())
-                else: add_act(u,k);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ الفلوس وصلت وتم تفعيل {n}!","reply_markup":main_kb(u)});self.edit(cid,mid,f"✅ فعلت {n} لـ {u}",back_kb())
+                if k.startswith("uc") or k.startswith("season"): ST[u]=f"pubg_id_{k}";requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ الفلوس وصلت! {n}\nابعت ID بابجي."});self.edit(cid,mid,f"✅ أكدت {pr} ج من {u}",back_kb(cid))
+                else: add_act(u,k);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ الفلوس وصلت وتم تفعيل {n}!","reply_markup":main_kb(u)});self.edit(cid,mid,f"✅ فعلت {n} لـ {u}",back_kb(cid))
                 return
-            if d.startswith("confirm_no_"): u=int(d.split("_")[2]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"❌ الفلوس موصلتش. اتأكد وحاول تاني."});self.edit(cid,mid,f"❌ رفضت {u}",back_kb());return
-            if d.startswith("shipped_"): p=d.split("_");u=int(p[1]);k="_".join(p[2:]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ تم الشحن! {NA.get(k,k)} وصلت."});self.edit(cid,mid,"✅ بعتله تم الشحن",back_kb());return
-            if d.startswith("transferred_"): k=d.replace("transferred_","");PEND[cid]=k;ST[cid]=f"wait_screenshot_{k}";self.edit(cid,mid,"✅ تمام!\nابعت صورة سكرين التحويل 📸\nهتوصل للأدمن، لو وصلت هيفتحلك.",back_kb());return
-            if d=="menu": self.edit(cid,mid,"اختار من القايمة 👇",main_kb(cid));return
+            if d.startswith("confirm_no_"): u=int(d.split("_")[2]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"❌ الفلوس موصلتش. اتأكد وحاول تاني."});self.edit(cid,mid,f"❌ رفضت {u}",back_kb(cid));return
+            if d.startswith("shipped_"): p=d.split("_");u=int(p[1]);k="_".join(p[2:]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ تم الشحن! {NA.get(k,k)} وصلت."});self.edit(cid,mid,"✅ بعتله تم الشحن",back_kb(cid));return
+            if d.startswith("transferred_"): k=d.replace("transferred_","");PEND[cid]=k;ST[cid]=f"wait_screenshot_{k}";self.edit(cid,mid,"✅ تمام!\nابعت صورة سكرين التحويل 📸\nهتوصل للأدمن، لو وصلت هيفتحلك.",back_kb(cid));return
+            if d=="menu": self.edit(cid,mid,T(cid)[14],main_kb(cid));return
             if d=="video_maker":
                 left=5-VCNT.get(cid,0)
-                if is_act(cid,"video_maker") or cid==AID or left>0: ST[cid]="video_desc";self.edit(cid,mid,f"🎬 صانع فيديوهات\n\n✅ ليك {left} فيديوهات مجانية فاضلة\n\nهات الوصف 👇\nاكتب وصف الفيديو، مثال: فيديو عن حماية الفيسبوك",back_kb());return
-                self.edit(cid,mid,pay_txt("video_maker")+f"\n\n⚠️ خلصت الـ 5 المجانية.\nادفع 10 ج اشتراك عشان تفتح على طول.\n\nID: {cid}",pay_kb("video_maker"));return
+                if is_act(cid,"video_maker") or cid==AID or left>0: ST[cid]="video_desc";self.edit(cid,mid,f"🎬 صانع فيديوهات\n\n✅ ليك {left} فيديوهات مجانية فاضلة\n\nهات الوصف 👇\nاكتب وصف الفيديو، مثال: فيديو عن حماية الفيسبوك",back_kb(cid));return
+                self.edit(cid,mid,pay_txt(cid,"video_maker")+f"\n\n⚠️ خلصت الـ 5 المجانية.\nادفع 10 ج اشتراك عشان تفتح على طول.\n\nID: {cid}",pay_kb(cid,"video_maker"));return
             if d=="daily":
-                if not is_act(cid,"daily"): self.edit(cid,mid,pay_txt("daily")+f"\n\nID: {cid}",pay_kb("daily"));return
+                if not is_act(cid,"daily"): self.edit(cid,mid,pay_txt(cid,"daily")+f"\n\nID: {cid}",pay_kb(cid,"daily"));return
                 self.edit(cid,mid,"🛠️ أدوات - اختار:",daily_kb());return
             if d=="lessons":
-                if not is_act(cid,"lessons"): self.edit(cid,mid,pay_txt("lessons")+f"\n\nID: {cid}",pay_kb("lessons"));return
+                if not is_act(cid,"lessons"): self.edit(cid,mid,pay_txt(cid,"lessons")+f"\n\nID: {cid}",pay_kb(cid,"lessons"));return
                 self.edit(cid,mid,"📚 الدروس - 100 درس:",lessons_kb(1));return
             if d.startswith("lessons_page_"): pg=int(d.replace("lessons_page_",""));self.edit(cid,mid,f"📚 الدروس - صفحة {pg}:",lessons_kb(pg));return
             if d.startswith("l") and d[1:].isdigit():
                 n=int(d[1:])
                 if 1<=n<=100: self.edit(cid,mid,LES[f"l{n}"],lessons_kb((n-1)//10+1));return
             if d=="gen_pass": pw=''.join(random.choice(string.ascii_letters+string.digits+"!@#$%") for _ in range(12));self.edit(cid,mid,f"🔐 كلمة السر:\n`{pw}`",daily_kb());return
-            if d=="count": ST[cid]="count";self.edit(cid,mid,"📝 ابعت نص وهعد حروفه.",back_kb());return
-            if d=="repeat": ST[cid]="repeat";self.edit(cid,mid,"🔁 ابعت: النص | العدد\nمثال: اهلا | 3",back_kb());return
-            if d=="translate": ST[cid]="translate";self.edit(cid,mid,"🌐 ابعت جملة وهترجمها.",back_kb());return
-            if d=="short": ST[cid]="short";self.edit(cid,mid,"🔗 ابعت اللينك الطويل.",back_kb());return
-            if d=="qr": ST[cid]="qr";self.edit(cid,mid,"🖼️ ابعت نص أو لينك لـ QR.",back_kb());return
+            if d=="count": ST[cid]="count";self.edit(cid,mid,"📝 ابعت نص وهعد حروفه.",back_kb(cid));return
+            if d=="repeat": ST[cid]="repeat";self.edit(cid,mid,"🔁 ابعت: النص | العدد\nمثال: اهلا | 3",back_kb(cid));return
+            if d=="translate": ST[cid]="translate";self.edit(cid,mid,"🌐 ابعت جملة وهترجمها.",back_kb(cid));return
+            if d=="short": ST[cid]="short";self.edit(cid,mid,"🔗 ابعت اللينك الطويل.",back_kb(cid));return
+            if d=="qr": ST[cid]="qr";self.edit(cid,mid,"🖼️ ابعت نص أو لينك لـ QR.",back_kb(cid));return
             if d=="joke": self.edit(cid,mid,random.choice(JA),daily_kb());return
-            if d=="myid": self.edit(cid,mid,f"🆔 ID بتاعك:\n`{cid}`\n@{cb['from'].get('username','-')}",back_kb());return
-            if d=="download": ST[cid]="download";self.edit(cid,mid,"📥 ابعت لينك الفيديو.",back_kb());return
-            if d=="toaudio": ST[cid]="toaudio";self.edit(cid,mid,"🎵 ابعت فيديو أو لينك.",back_kb());return
+            if d=="myid": self.edit(cid,mid,f"🆔 ID بتاعك:\n`{cid}`\n@{cb['from'].get('username','-')}",back_kb(cid));return
+            if d=="download": ST[cid]="download";self.edit(cid,mid,"📥 ابعت لينك الفيديو.",back_kb(cid));return
+            if d=="toaudio": ST[cid]="toaudio";self.edit(cid,mid,"🎵 ابعت فيديو أو لينك.",back_kb(cid));return
             if d=="live": self.edit(cid,mid,"🗣️ ترجمة مباشرة:",{"inline_keyboard":[[{"text":"🇪🇬 عربي - انجليزي","callback_data":"live_ar_en"},{"text":"🇺🇸 انجليزي - عربي","callback_data":"live_en_ar"}],[{"text":"🛑 قفل","callback_data":"live_off"},{"text":"🔙 رجوع","callback_data":"menu"}]]});return
             if d.startswith("live_"):
                 if d=="live_off": LIVE.pop(cid,None);ST.pop(cid,None);self.edit(cid,mid,"🛑 قفلت الترجمة.",daily_kb());return
-                pr=d.replace("live_","");my,ot=pr.split("_");LIVE[cid]=(my,ot);ST[cid]="live_chat";self.edit(cid,mid,f"✅ ترجمة شغالة {my} <-> {ot}\nابعت جملة.",back_kb());return
-            if d=="checklink": ST[cid]="checklink";self.edit(cid,mid,"🔍 ابعت اللينك.",back_kb());return
-            if d=="calc": ST[cid]="calc";self.edit(cid,mid,"🧮 ابعت عملية: 5+5*2",back_kb());return
+                pr=d.replace("live_","");my,ot=pr.split("_");LIVE[cid]=(my,ot);ST[cid]="live_chat";self.edit(cid,mid,f"✅ ترجمة شغالة {my} <-> {ot}\nابعت جملة.",back_kb(cid));return
+            if d=="checklink": ST[cid]="checklink";self.edit(cid,mid,"🔍 ابعت اللينك.",back_kb(cid));return
+            if d=="calc": ST[cid]="calc";self.edit(cid,mid,"🧮 ابعت عملية: 5+5*2",back_kb(cid));return
             if d=="pubg_charge": self.edit(cid,mid,"🎮 شحن بابجي - اختار:",pubg_kb());return
-            if d in ["uc60","uc325","uc660","uc1800","uc3850","uc8100","season50","season100"]: self.edit(cid,mid,pay_txt(d)+f"\n\nID: {cid}",pay_kb(d));return
+            if d in ["uc60","uc325","uc660","uc1800","uc3850","uc8100","season50","season100"]: self.edit(cid,mid,pay_txt(cid,d)+f"\n\nID: {cid}",pay_kb(cid,d));return
             if d.startswith("prot_start_"):
                 k=d.replace("prot_start_","");steps=STP.get(k,[])
                 if steps: self.edit(cid,mid,steps[0],steps_kb(k,0,len(steps)));return
@@ -183,18 +208,18 @@ class handler(BaseHTTPRequestHandler):
                 p=d.split("_");k="_".join(p[2:-1]);idx=int(p[-1]);steps=STP.get(k,[])
                 if idx<len(steps): self.edit(cid,mid,steps[idx],steps_kb(k,idx,len(steps)));return
                 return
-            if d.startswith("prot_done_"): k=d.replace("prot_done_","");requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"✅ خلص حماية {NA.get(k,k)}\nID: `{cid}`\n@{cb['from'].get('username','-')}"});self.edit(cid,mid,f"✅ تم! خلصت {NA.get(k,k)}.\nبعت للأدمن يراجعلك.",back_kb());return
+            if d.startswith("prot_done_"): k=d.replace("prot_done_","");requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"✅ خلص حماية {NA.get(k,k)}\nID: `{cid}`\n@{cb['from'].get('username','-')}"});self.edit(cid,mid,f"✅ تم! خلصت {NA.get(k,k)}.\nبعت للأدمن يراجعلك.",back_kb(cid));return
             if d=="prot_all":
-                if not is_act(cid,"prot_all"): self.edit(cid,mid,pay_txt("prot_all")+f"\n\nID: {cid}",pay_kb("prot_all"));return
+                if not is_act(cid,"prot_all"): self.edit(cid,mid,pay_txt(cid,"prot_all")+f"\n\nID: {cid}",pay_kb(cid,"prot_all"));return
                 self.edit(cid,mid,"🔥 شامل مفعل ✅\nكل الحمايات مفتوحة ليك.",main_kb(cid));return
             if d in ["prot_phone","prot_social","prot_link","prot_py"]:
-                if not is_act(cid,d): self.edit(cid,mid,pay_txt(d)+f"\n\nID: {cid}",pay_kb(d));return
+                if not is_act(cid,d): self.edit(cid,mid,pay_txt(cid,d)+f"\n\nID: {cid}",pay_kb(cid,d));return
                 kb={"inline_keyboard":[[{"text":"🚀 ابدأ الحماية","callback_data":f"prot_start_{d}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]};self.edit(cid,mid,f"{NA[d]}\n\n✅ انت مفعل.\nدوس ابدأ.",kb);return
             if d in ["prot_pes","prot_pubg"]:
-                if not is_act(cid,d): self.edit(cid,mid,pay_txt(d)+f"\n\nID: {cid}",pay_kb(d));return
+                if not is_act(cid,d): self.edit(cid,mid,pay_txt(cid,d)+f"\n\nID: {cid}",pay_kb(cid,d));return
                 kb={"inline_keyboard":[[{"text":"🚀 ابدأ الحماية","callback_data":f"prot_start_{d}"}],[{"text":"🎮 ابعت لينك حسابي","callback_data":f"send_acc_{d}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]};self.edit(cid,mid,f"{NA[d]}\n\n✅ انت مفعل.",kb);return
-            if d.startswith("send_acc_"): k=d.replace("send_acc_","");ST[cid]=k;self.edit(cid,mid,"🎮 ابعت لينك حسابك أو ID.",back_kb());return
-            if d=="payment": self.edit(cid,mid,f"💳 طرق الدفع:\n\n📱 {PN}\n👤 {PNA}\n\n💰 الأسعار:\nدروس 100 - أدوات 10 - هاتف 200 - سوشيال 200 - روابط 70 - بايثون 100 - شامل 500 - بيس 40 - بابجي 40 - صانع فيديوهات 10\n\nحول وهات سكرين.",back_kb());return
+            if d.startswith("send_acc_"): k=d.replace("send_acc_","");ST[cid]=k;self.edit(cid,mid,"🎮 ابعت لينك حسابك أو ID.",back_kb(cid));return
+            if d=="payment": self.edit(cid,mid,f"💳 طرق الدفع:\n\n📱 {PN}\n👤 {PNA}\n\n💰 الأسعار:\nدروس 100 - أدوات 10 - هاتف 200 - سوشيال 200 - روابط 70 - بايثون 100 - شامل 500 - بيس 40 - بابجي 40 - صانع فيديوهات 10\n\nحول وهات سكرين.",back_kb(cid));return
             return
         if msg:
             cid=msg["chat"]["id"];text=msg.get("text","")
@@ -223,12 +248,12 @@ class handler(BaseHTTPRequestHandler):
                 requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك / Choose language 👇","reply_markup":LANG_KB});return
             if cid not in ACC and cid!=AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ لازم توافق على التحذير الأول.\nدوس /start"});return
             s=ST.get(cid,"")
-            if s=="video_desc": ST[cid]="video_count";VID[cid]={"desc":text};requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ قريت الوصف:\n`{text}`\n\nعايز كام صورة؟ ابعت العدد، مثال: 3","reply_markup":back_kb()});return
+            if s=="video_desc": ST[cid]="video_count";VID[cid]={"desc":text};requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ قريت الوصف:\n`{text}`\n\nعايز كام صورة؟ ابعت العدد، مثال: 3","reply_markup":back_kb(cid)});return
             if s=="video_count":
-                try: n=int(re.findall(r'\d+',text)[0]);n=max(1,min(n,10));VID[cid]["count"]=n;VID[cid]["photos"]=[];ST[cid]="video_collect";requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ هعمل فيديو من {n} صور\nالوصف: `{VID[cid]['desc']}`\n\nابعت الصور، صورة ورا صورة 📸\nباقي: {n}","reply_markup":back_kb()})
-                except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"ابعت العدد بس، مثال: 3","reply_markup":back_kb()})
+                try: n=int(re.findall(r'\d+',text)[0]);n=max(1,min(n,10));VID[cid]["count"]=n;VID[cid]["photos"]=[];ST[cid]="video_collect";requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ هعمل فيديو من {n} صور\nالوصف: `{VID[cid]['desc']}`\n\nابعت الصور، صورة ورا صورة 📸\nباقي: {n}","reply_markup":back_kb(cid)})
+                except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"ابعت العدد بس، مثال: 3","reply_markup":back_kb(cid)})
                 return
-            if s.startswith("pubg_id_"): ST.pop(cid,None);k=s.replace("pubg_id_","");kb={"inline_keyboard":[[{"text":"✅ تم الشحن","callback_data":f"shipped_{cid}_{k}"}]]};requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🚀 اشحن!\n{NA.get(k,k)} - {PR.get(k)} ج\nID بابجي: `{text}`\nمن: `{cid}`","reply_markup":kb});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"⏳ جاري شحن {NA.get(k,k)}... ID: `{text}`","reply_markup":back_kb()});return
+            if s.startswith("pubg_id_"): ST.pop(cid,None);k=s.replace("pubg_id_","");kb={"inline_keyboard":[[{"text":"✅ تم الشحن","callback_data":f"shipped_{cid}_{k}"}]]};requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🚀 اشحن!\n{NA.get(k,k)} - {PR.get(k)} ج\nID بابجي: `{text}`\nمن: `{cid}`","reply_markup":kb});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"⏳ جاري شحن {NA.get(k,k)}... ID: `{text}`","reply_markup":back_kb(cid)});return
             if s=="live_chat":
                 my,ot=LIVE.get(cid,("ar","en"))
                 try: has_ar=any('\u0600'<=c<='\u06FF' for c in text);src=my if has_ar else ot;dst=ot if has_ar else my;r=requests.get("https://api.mymemory.translated.net/get",params={"q":text,"langpair":f"{src}|{dst}"},timeout=10).json();tr=r.get("responseData",{}).get("translatedText",text);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🗣️ ترجمة:\n{text}\n\nباللغة التانية: {tr}","reply_markup":daily_kb()})
@@ -260,6 +285,6 @@ class handler(BaseHTTPRequestHandler):
                 try: res=eval(text,{"__builtins__":{}});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🧮 النتيجة: {res}","reply_markup":daily_kb()})
                 except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"غلط، جرب: 5+5*2","reply_markup":daily_kb()})
                 return
-            if s in ["prot_pes","prot_pubg"]: ST.pop(cid,None);g="بيس" if s=="prot_pes" else "بابجي";requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🎮 حماية {g}\nمن: `{cid}`\n@{msg['from'].get('username','')}\nالحساب: `{text}`"});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ بعت حساب {g} للأدمن.","reply_markup":back_kb()});return
+            if s in ["prot_pes","prot_pubg"]: ST.pop(cid,None);g="بيس" if s=="prot_pes" else "بابجي";requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🎮 حماية {g}\nمن: `{cid}`\n@{msg['from'].get('username','')}\nالحساب: `{text}`"});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ بعت حساب {g} للأدمن.","reply_markup":back_kb(cid)});return
     def edit(self,cid,mid,text,kb): requests.post(f"{API}/editMessageText",json={"chat_id":cid,"message_id":mid,"text":text,"reply_markup":kb})
     def do_GET(self): self.send_response(200);self.end_headers();self.wfile.write(b"Bot is working")
