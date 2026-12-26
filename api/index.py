@@ -21,7 +21,6 @@ def build():
 LES=build()
 LN={"ar":"🇪🇬 عربي","en":"🇺🇸 English","fr":"🇫🇷 Français","es":"🇪🇸 Español","de":"🇩🇪 Deutsch","it":"🇮🇹 Italiano","pt":"🇵🇹 Português","ru":"🇷🇺 Русский","tr":"🇹🇷 Türkçe","hi":"🇮🇳 हिन्दी"}
 LANG_KB={"inline_keyboard":[[{"text":LN["ar"],"callback_data":"lang_ar"},{"text":LN["en"],"callback_data":"lang_en"}],[{"text":LN["fr"],"callback_data":"lang_fr"},{"text":LN["es"],"callback_data":"lang_es"}],[{"text":LN["de"],"callback_data":"lang_de"},{"text":LN["it"],"callback_data":"lang_it"}],[{"text":LN["pt"],"callback_data":"lang_pt"},{"text":LN["ru"],"callback_data":"lang_ru"}],[{"text":LN["tr"],"callback_data":"lang_tr"},{"text":LN["hi"],"callback_data":"lang_hi"}]]}
-# [lessons,daily,phone,social,link,py,all,pes,pubg,charge,video,pay,chan,back,menu,price,transfer,name,screenshot,transferred]
 TR={
 "ar":["📚 الدروس","🛠️ الأدوات","🔒 حماية هاتف","🛡️ حماية سوشيال","🔍 كاشف روابط","🐍 بايثون","🔥 شامل","⚽ بيس","🎮 بابجي","🎮 شحن بابجي","🎬 صانع فيديوهات - 5 مجاني","💳 طرق الدفع","📢 قناتنا","🔙 رجوع","اختار من القايمة 👇","السعر","حول على الرقم ده","متسجل باسم","حول وهات سكرين 📸","📩 أنا حولت - ابعت السكرين"],
 "en":["📚 Lessons","🛠️ Tools","🔒 Phone","🛡️ Social","🔍 Link","🐍 Python","🔥 Full","⚽ PES","🎮 PUBG","🎮 PUBG Charge","🎬 Video Maker - 5 Free","💳 Payment","📢 Channel","🔙 Back","Choose 👇","Price","Transfer to","Registered as","Transfer and send screenshot 📸","📩 I Transferred - Send Screenshot"],
@@ -71,23 +70,15 @@ def steps_kb(k,idx,tot):
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def talk(t):
     tl=t.lower()
-    if "يا ابني" in tl or "يا بوت" in tl or "ازيك" in tl or "عامل ايه" in tl: return "نعم يا معلم 😎\nانا معاك، عايز تعدل ايه؟ ابعت /helpadmin"
-    if "شكرا" in tl or "تسلم" in tl: return "حبيبي يا عبده ❤️ عايز حاجة تانية؟"
+    if "ازيك" in tl or "عامل ايه" in tl or "يا بوت" in tl: return "انا تمام يا معلم 😎\nقولي عايز تعدل ايه؟ مثال: عدل سعر حماية الهاتف لـ 200"
+    if "شكرا" in tl or "تسلم" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
     if "سلام" in tl or "باي" in tl: return "سلام يا معلم 👋"
-    return "تمام يا معلم 👍 عايزني اعمل ايه؟ ابعت /helpadmin"
+    return "تمام يا معلم 👍\nقولي اعمل ايه بالظبط؟\nمثال: ضيف نكتة ... / عدل سعر ... / فعل 123456 / غير رقم الدفع لـ ..."
 def amaya(cid,text):
-    t=text.lower().strip()
-    if ("ضيف" in t and "صاحبي" in t) or ("من غير" in t and "فلوس" in t):
+    t=text.lower().strip();orig=text.strip()
+    if ("عدل" in t or "غير" in t) and ("سعر" in t or "جنيه" in t or "لـ" in t):
         n=re.findall(r'\d+',t)
-        if n: u=int(n[0]);add_act(u,"prot_all");ACC.add(u);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، صاحبك فعلك من غير فلوس ✅","reply_markup":main_kb(u)});return f"ماشي ✅ فعلت صاحبك {u} من غير فلوس"
-        return "ماشي، ابعت: ضيف صاحبي 123456 من غير فلوس"
-    if "غير" in t and "قناة" in t:
-        m=re.search(r'@\w+',text)
-        if m: globals()["CH"]=m.group(0);return f"ماشي ✅ غيرت القناة لـ {globals()['CH']}"
-        return "ماشي، ابعت: غير القناة لـ @القناة"
-    if ("عدل" in t or "غير" in t) and ("سعر" in t or "جنيه" in t):
-        n=re.findall(r'\d+',t)
-        if not n: return "ماشي، قولي السعر كام؟ مثال: عدل سعر حماية الهاتف لـ 200"
+        if not n: return "تمام، قولي السعر كام؟ مثال: عدل سعر حماية الهاتف لـ 200"
         pr=int(n[-1]);k=None
         if "هاتف" in t: k="prot_phone"
         elif "سوشيال" in t: k="prot_social"
@@ -107,33 +98,51 @@ def amaya(cid,text):
         elif "8100" in t: k="uc8100"
         elif "سيزون" in t and "50" in t: k="season50"
         elif "سيزون" in t and "100" in t: k="season100"
-        if k: PR[k]=pr;return f"ماشي ✅ عدلت سعر {NA.get(k,k)} لـ {pr} ج"
-        return "ماشي، عدل سعر ايه؟"
-    if "رقم" in t:
+        if k: PR[k]=pr;return f"تمام ✅ عدلت {NA.get(k,k)} وخليته {pr} ج"
+        return "تمام، عدل سعر ايه؟ قولي اسم الخدمة والسعر"
+    if ("ضيف" in t or "اعمل" in t or "زود" in t or "اكتب" in t) and "نكتة" in t:
+        j=orig
+        for w in ["ضيف نكتة","ضيف النكتة","زود نكتة","اعمل نكتة","اكتب نكتة","ضيف","اعمل","زود"]: j=j.replace(w,"").strip()
+        if j.startswith("نكتة"): j=j[5:].strip()
+        if j: JA.append(j);return f"تمام ✅ ضفت النكتة دي:\n{j}"
+        return "تمام، ابعت النكتة كاملة، مثال: ضيف نكتة مرة واحد..."
+    if ("ضيف" in t or "اعمل" in t or "زود" in t) and "درس" in t:
+        n=re.findall(r'\d+',t);txt=orig
+        for w in ["ضيف درس","اعمل درس","زود درس","ضيف","اعمل"]: txt=txt.replace(w,"").strip()
+        if n: num=int(n[0]);LES[f"l{num}"]=f"📚 الدرس {num}\n{txt}";return f"تمام ✅ عملت الدرس {num}:\n{txt}"
+        return "تمام، ابعت: ضيف درس 101 عن بايثون"
+    if "صاحبي" in t or ("ضيف" in t and re.findall(r'\d+',t)):
+        n=re.findall(r'\d+',t)
+        if n: u=int(n[0]);add_act(u,"prot_all");ACC.add(u);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، صاحبك فعلك من غير فلوس ✅","reply_markup":main_kb(u)});return f"تمام ✅ فعلت صاحبك {u} من غير فلوس، وفتحتله كل حاجة"
+        return "تمام، ابعت: ضيف صاحبي 123456 من غير فلوس"
+    if "قناة" in t:
+        m=re.search(r'@\w+',orig)
+        if m: globals()["CH"]=m.group(0);return f"تمام ✅ غيرت القناة لـ {globals()['CH']}"
+        return "تمام، ابعت: غير القناة لـ @القناة"
+    if "رقم" in t and ("دفع" in t or "كاش" in t or "فودافون" in t):
         n=re.findall(r'01\d+',t)
-        if n: globals()["PN"]=n[0];return f"ماشي ✅ غيرت رقم الدفع لـ {n[0]}"
-        return "ماشي، ابعت: غير رقم الدفع لـ 01000000000"
+        if n: globals()["PN"]=n[0];return f"تمام ✅ غيرت رقم الدفع لـ {n[0]}"
+        return "تمام، ابعت: غير رقم الدفع لـ 01000000000"
     if "اسم" in t and "كاش" in t:
-        if "لـ" in text: globals()["PNA"]=text.split("لـ")[-1].strip();return f"ماشي ✅ غيرت اسم الكاش لـ {globals()['PNA']}"
-        return "ماشي، قولي الاسم الجديد ايه؟"
-    if "ضيف" in t and "نكتة" in t:
-        j=text
-        for w in ["ضيف نكتة","ضيف النكتة","زود نكتة"]:
-            if w in j: j=j.replace(w,"").strip()
-        if j: JA.append(j);return "ماشي ✅ ضفت النكتة 😂"
-        return "ماشي، ابعت: ضيف نكتة مرة واحد..."
-    if "فعل" in t:
+        if "لـ" in orig: globals()["PNA"]=orig.split("لـ")[-1].strip();return f"تمام ✅ غيرت اسم الكاش لـ {globals()['PNA']}"
+        return "تمام، قولي الاسم الجديد ايه؟"
+    if "فعل" in t or "افتح" in t or "شغل" in t:
         n=re.findall(r'\d+',t)
-        if n: u=int(n[0]);add_act(u,"prot_all");requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، حسابك اتفعل ✅","reply_markup":main_kb(u)});return f"ماشي ✅ فعلت {u}"
-        return "ماشي، فعل مين؟"
-    if "احظر" in t or "حظر" in t or "بان" in t:
+        if n: u=int(n[0]);add_act(u,"prot_all");requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، حسابك اتفعل ✅","reply_markup":main_kb(u)});return f"تمام ✅ فعلت {u} وفتحتله كل حاجة"
+        return "تمام، فعل مين؟ ابعت ID بتاعه"
+    if "احظر" in t or "حظر" in t or "بان" in t or "بلوك" in t:
+        n=re.findall(r'\d+',t)
         if "فك" in t:
-            n=re.findall(r'\d+',t)
-            if n: BAN.discard(int(n[0]));return f"ماشي ✅ فكيت الحظر عن {n[0]}"
-            return "ماشي، افك عن مين؟"
-        n=re.findall(r'\d+',t)
-        if n: u=int(n[0]);BAN.add(u);ACT.pop(u,None);return f"ماشي ✅ حظرت {u} 🚫"
-        return "ماشي، احظر مين؟"
+            if n: BAN.discard(int(n[0]));return f"تمام ✅ فكيت الحظر عن {n[0]}"
+            return "تمام، افك عن مين؟"
+        if n: u=int(n[0]);BAN.add(u);ACT.pop(u,None);return f"تمام ✅ حظرت {u}"
+        return "تمام، احظر مين؟ ابعت ID"
+    if "امسح" in t or "احذف" in t:
+        if "نكتة" in t:
+            if JA: j=JA.pop();return f"تمام ✅ مسحت اخر نكتة:\n{j}"
+            return "تمام، مفيش نكت لمسحها"
+        return "تمام، امسح ايه؟ نكتة ولا درس؟"
+    if t.startswith("اعمل") or t.startswith("ضيف") or t.startswith("عدل") or t.startswith("غير"): return "تمام ✅ قولي اعمل ايه بالظبط؟\nمثال: اعمل نكتة ... / عدل سعر ... / ضيف درس ..."
     return None
 def is_mem(u):
     try: r=requests.get(f"{API}/getChatMember",params={"chat_id":CH,"user_id":u},timeout=5).json();return r.get("result",{}).get("status") in ["member","administrator","creator"]
