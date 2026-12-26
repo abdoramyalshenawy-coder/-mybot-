@@ -2,7 +2,7 @@ import os,json,requests,random,string,re
 from http.server import BaseHTTPRequestHandler
 TOKEN=os.environ.get("BOT_TOKEN");CH="@abdo13136";API=f"https://api.telegram.org/bot{TOKEN}"
 AID=8263914328;AU="@ABDOMOTAWER";PN="01041446716";PNA="Ahmed"
-BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={}
+BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={}
 def is_act(u,k=None):
     if u==AID: return True
     if k is None: return u in ACT and len(ACT.get(u,set()))>0
@@ -47,7 +47,10 @@ DISC_T={
 def main_kb(cid=None):
     t=T(cid)
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
-    return {"inline_keyboard":[[{"text":p(t[0],t[0]+" - 100 ج","lessons"),"callback_data":"lessons"},{"text":p(t[1],t[1]+" - 10 ج","daily"),"callback_data":"daily"}],[{"text":p(t[2],t[2]+" - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p(t[3],t[3]+" - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p(t[4],t[4]+" - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p(t[5],t[5]+" - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p(t[6],t[6]+" - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p(t[7],t[7]+" - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p(t[8],t[8]+" - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":t[9],"callback_data":"pubg_charge"}],[{"text":t[10],"callback_data":"video_maker"}],[{"text":t[11],"callback_data":"payment"},{"text":t[12],"url":"https://t.me/abdo13136"}]]}
+    dyn=[]
+    for fname in FEATURES: dyn.append([{"text":f"✨ {fname}","callback_data":f"feat_{fname}"}])
+    base=[[{"text":p(t[0],t[0]+" - 100 ج","lessons"),"callback_data":"lessons"},{"text":p(t[1],t[1]+" - 10 ج","daily"),"callback_data":"daily"}],[{"text":p(t[2],t[2]+" - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p(t[3],t[3]+" - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p(t[4],t[4]+" - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p(t[5],t[5]+" - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p(t[6],t[6]+" - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p(t[7],t[7]+" - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p(t[8],t[8]+" - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}]]+dyn+[[{"text":t[9],"callback_data":"pubg_charge"}],[{"text":t[10],"callback_data":"video_maker"}],[{"text":t[11],"callback_data":"payment"},{"text":t[12],"url":"https://t.me/abdo13136"}]]
+    return {"inline_keyboard":base}
 def back_kb(cid=None): return {"inline_keyboard":[[{"text":T(cid)[13],"callback_data":"menu"}]]}
 def pay_txt(cid,k):
     t=T(cid);return f"{NA[k]}\n\n💰 {t[15]}: {PR[k]} ج\n\n💳 {t[16]}:\n📱 {PN}\n👤 {t[17]}: {PNA}\n\n{t[18]}"
@@ -73,9 +76,28 @@ def talk(t):
     if "ازيك" in tl or "عامل ايه" in tl or "يا بوت" in tl: return "انا تمام يا معلم 😎\nقولي عايز تعدل ايه؟ مثال: عدل سعر حماية الهاتف لـ 200"
     if "شكرا" in tl or "تسلم" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
     if "سلام" in tl or "باي" in tl: return "سلام يا معلم 👋"
-    return "تمام يا معلم 👍\nقولي اعمل ايه بالظبط؟\nمثال: ضيف نكتة ... / عدل سعر ... / فعل 123456 / غير رقم الدفع لـ ..."
+    return "تمام يا معلم 👍\nقولي اعمل ايه بالظبط؟\nمثال: ضيف خاصية اسرار بتعمل نصايح حماية / ضيف نكتة ... / عدل سعر ..."
 def amaya(cid,text):
     t=text.lower().strip();orig=text.strip()
+    if ("ضيف" in t or "اعمل" in t or "زود" in t or "انشئ" in t) and "خاصية" in t:
+        txt=orig
+        for w in ["ضيف خاصية","اعمل خاصية","زود خاصية","انشئ خاصية","ضيف","اعمل","زود","خاصية"]: txt=txt.replace(w,"").strip()
+        if "بتعمل" in txt: name,desc=txt.split("بتعمل",1)
+        elif "يعمل" in txt: name,desc=txt.split("يعمل",1)
+        elif "بتعمل" in t: name,desc=txt.split("بتعمل",1)
+        else: name,desc=txt,"خاصية جديدة"
+        name=name.strip().replace("اسمها","").strip();desc=desc.strip()
+        if not name: return "تمام، قولي اسم الخاصية ايه؟ مثال: ضيف خاصية اسرار بتعمل نصايح حماية"
+        FEATURES[name]=desc
+        return f"تمام ✅ ضفت الخاصية دي وشغلتها:\n\n✨ الاسم: {name}\n⚙️ بتعمل: {desc}\n\nروح القايمة الرئيسية، هتلاقي زرار {name} ظهر، دوس عليه هيشتغل زي باقي الخصائص."
+    if ("امسح" in t or "احذف" in t) and "خاصية" in t:
+        txt=orig
+        for w in ["امسح خاصية","احذف خاصية","امسح","احذف","خاصية"]: txt=txt.replace(w,"").strip()
+        if txt in FEATURES: del FEATURES[txt];return f"تمام ✅ مسحت خاصية {txt} وشلتها من القايمة"
+        return f"تمام، مفيش خاصية اسمها {txt}، اللي عندك: {list(FEATURES.keys())}"
+    if "ايه الخصائص" in t or "خصائصي" in t:
+        if not FEATURES: return "تمام، لسه مفيش خصائص انت ضفتها، قولي: ضيف خاصية كذا بتعمل كذا"
+        return "تمام، الخصائص اللي انت ضفتها:\n"+"\n".join([f"✨ {k} - بتعمل: {v}" for k,v in FEATURES.items()])
     if ("عدل" in t or "غير" in t) and ("سعر" in t or "جنيه" in t or "لـ" in t):
         n=re.findall(r'\d+',t)
         if not n: return "تمام، قولي السعر كام؟ مثال: عدل سعر حماية الهاتف لـ 200"
@@ -141,8 +163,8 @@ def amaya(cid,text):
         if "نكتة" in t:
             if JA: j=JA.pop();return f"تمام ✅ مسحت اخر نكتة:\n{j}"
             return "تمام، مفيش نكت لمسحها"
-        return "تمام، امسح ايه؟ نكتة ولا درس؟"
-    if t.startswith("اعمل") or t.startswith("ضيف") or t.startswith("عدل") or t.startswith("غير"): return "تمام ✅ قولي اعمل ايه بالظبط؟\nمثال: اعمل نكتة ... / عدل سعر ... / ضيف درس ..."
+        return "تمام، امسح ايه؟ نكتة ولا درس ولا خاصية؟"
+    if t.startswith("اعمل") or t.startswith("ضيف") or t.startswith("عدل") or t.startswith("غير"): return "تمام ✅ قولي اعمل ايه بالظبط؟\nمثال: ضيف خاصية اسرار بتعمل نصايح حماية / اعمل نكتة ... / عدل سعر ..."
     return None
 def is_mem(u):
     try: r=requests.get(f"{API}/getChatMember",params={"chat_id":CH,"user_id":u},timeout=5).json();return r.get("result",{}).get("status") in ["member","administrator","creator"]
@@ -177,6 +199,8 @@ class handler(BaseHTTPRequestHandler):
             if d.startswith("shipped_"): p=d.split("_");u=int(p[1]);k="_".join(p[2:]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ تم الشحن! {NA.get(k,k)} وصلت."});self.edit(cid,mid,"✅ بعتله تم الشحن",back_kb(cid));return
             if d.startswith("transferred_"): k=d.replace("transferred_","");PEND[cid]=k;ST[cid]=f"wait_screenshot_{k}";self.edit(cid,mid,"✅ تمام!\nابعت صورة سكرين التحويل 📸\nهتوصل للأدمن، لو وصلت هيفتحلك.",back_kb(cid));return
             if d=="menu": self.edit(cid,mid,T(cid)[14],main_kb(cid));return
+            if d.startswith("feat_"):
+                fname=d.replace("feat_","");fdesc=FEATURES.get(fname,"خاصية جديدة");self.edit(cid,mid,f"✨ {fname}\n\n⚙️ بتعمل: {fdesc}\n\nدي الخاصية اللي انت طلبتها، وشغالة دلوقتي زي باقي الخصائص.",back_kb(cid));return
             if d=="video_maker":
                 left=5-VCNT.get(cid,0)
                 if is_act(cid,"video_maker") or cid==AID or left>0: ST[cid]="video_desc";self.edit(cid,mid,f"🎬 صانع فيديوهات\n\n✅ ليك {left} فيديوهات مجانية فاضلة\n\nهات الوصف 👇\nاكتب وصف الفيديو، مثال: فيديو عن حماية الفيسبوك",back_kb(cid));return
@@ -249,7 +273,7 @@ class handler(BaseHTTPRequestHandler):
                         desc=VID[cid]["desc"];photos=VID[cid]["photos"];ST.pop(cid,None);VCNT[cid]=VCNT.get(cid,0)+1;media=[{"type":"photo","media":pid,"caption":f"🎬 {desc}" if i==0 else ""} for i,pid in enumerate(photos)];requests.post(f"{API}/sendMediaGroup",json={"chat_id":cid,"media":media});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ تم! 🎬\nالوصف: {desc}\nصور: {len(photos)}\n📊 فاضلك: {max(0,5-VCNT[cid])} مجانية\nعايز تاني؟ دوس صانع فيديوهات.","reply_markup":main_kb(cid)})
                     return
             if msg.get("video") and ST.get(cid)=="toaudio": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"🎵 استلمت الفيديو، بحوله لصوت...","reply_markup":daily_kb()});return
-            if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور بالعامية:\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nغير اسم الكاش لـ Ahmed\nضيف نكتة ...\nفعل 123456\nضيف صاحبي 123456 من غير فلوس\nاحظر 123456\nغير القناة لـ @القناة"});return
+            if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور بالعامية:\nضيف خاصية اسرار بتعمل نصايح حماية\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nغير اسم الكاش لـ Ahmed\nضيف نكتة ...\nفعل 123456\nضيف صاحبي 123456 من غير فلوس\nاحظر 123456\nغير القناة لـ @القناة"});return
             if text=="/start":
                 if cid==AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"أهلا بيك يا مطور 👑\nكل حاجة مفتوحة ليك\nاكتبلي بالعامية أي حاجة عايز تعدلها.\nابعت /helpadmin","reply_markup":main_kb()});return
                 if not is_act(cid) and not is_mem(cid):
