@@ -109,9 +109,9 @@ def talk_amaya(text):
     t=text.lower()
     if "ازيك" in t or "عامل ايه" in t or "اخبارك" in t or "يا بوت" in t: return "نعم يا معلم 😎\nانا معاك، عايز تعدل ايه النهارده؟\nابعت /helpadmin عشان تشوف الأوامر."
     if "شكرا" in t or "تسلم" in t: return "حبيبي يا عبده، ده واجبي ❤️\nعايز تعمل حاجة تانية؟"
-    if "سعر" in t or "فلوس" in t: return "عايز تعدل سعر ايه يا معلم؟\nاكتب كده:\nعدل سعر حماية الهاتف لـ 200\nمن غير / ولا حاجة."
+    if "سعر" in t or "فلوس" in t: return "عايز تعدل سعر ايه يا معلم؟\nاكتب كده:\nعدل سعر حماية الهاتف لـ 200"
     if "حظر" in t or "بان" in t: return "عايز تحظر مين؟ ابعتلي كده:\nاحظر 123456"
-    if "فعل" in t: return "عايز تفعل مين؟ ابعتلي كده:\nفعل 123456\nأو لو صاحبك عايز يدخل من غير ما يدفع، قولي: ضيف صاحبي 123456 من غير فلوس"
+    if "فعل" in t: return "عايز تفعل مين؟ ابعتلي كده:\nفعل 123456\nأو: ضيف صاحبي 123456 من غير فلوس"
     if "شحن" in t or "بابجي" in t: return "شحن بابجي شغال تمام يا معلم 🎮"
     if "سلام" in t or "باي" in t: return "سلام يا معلم، خلي بالك من نفسك 👋"
     return "تمام يا معلم، فهمتك 👍\n\nعايزني اعمل ايه بالظبط؟\nابعت /helpadmin"
@@ -247,15 +247,23 @@ class handler(BaseHTTPRequestHandler):
                 self.edit(chat_id,msg_id,"⚠️ لازم توافق على التحذير الأول.\nدوس /start" if lang=="ar" else "⚠️ You must accept first.",{"inline_keyboard":[[{"text":"🔄 ابدأ من الأول","callback_data":"restart"}]]}); return
             if d.startswith("paynet_"):
                 parts=d.split("_"); key="_".join(parts[1:-1]); net=parts[-1]
-                price=PRICES[key]; num=PAY_NUMBERS.get(net, PAY_NUMBER); code=PAY_CODES.get(net, "*9*7*")
-                pay_link=f"tel:{code}{num}*{price}%23"
+                price=PRICES[key]; num=PAY_NUMBERS.get(net, PAY_NUMBER)
+                if net=="vodafone":
+                    ussd=f"*9*7*{num}*{price}#"
+                elif net=="orange":
+                    ussd=f"*115*{num}*{price}#"
+                elif net=="etisalat":
+                    ussd=f"*777*{num}*{price}#"
+                else:
+                    ussd=f"*9*{num}*{price}#"
+                pay_link="tel:"+ussd.replace("*","%2A").replace("#","%23")
                 net_name={"vodafone":"فودافون","orange":"أورانج","etisalat":"اتصالات","we":"وي"}.get(net,net)
                 if lang=="en":
-                    txt=f"{NAMES_EN.get(key,key)}\n\n💰 Price: {price} EGP\n\n💳 {net_name}:\n📱 {num}\n👤 {PAY_NAME}\n\nPress pay link, keypad will open ready.\nThen press 'I Transferred'"
-                    kb={"inline_keyboard":[[{"text":f"💳 Pay {price} EGP - {net_name}","url":pay_link}],[{"text":"📩 I Transferred","callback_data":f"transferred_{key}"},{"text":"🔙 Back","callback_data":"menu"}]]}
+                    txt=f"{NAMES_EN.get(key,key)}\n\n💰 Price: {price} EGP\n\n💳 {net_name}:\n📱 {num}\n👤 {PAY_NAME}\n\nClick pay button, dialer will open with:\n\n`{ussd}`\n\nIf not open, copy code and dial it.\nThen press 'I Transferred'"
+                    kb={"inline_keyboard":[[{"text":f"💳 Pay {price} EGP - {net_name} - Call","url":pay_link}],[{"text":"📩 I Transferred","callback_data":f"transferred_{key}"},{"text":"🔙 Back","callback_data":"menu"}]]}
                 else:
-                    txt=f"{NAMES_AR.get(key,key)}\n\n💰 السعر: {price} ج\n\n💳 {net_name} كاش:\n📱 {num}\n👤 {PAY_NAME}\n\n👇 دوس على لينك الدفع، هيدخلك على لوحة المفاتيح، الكود ورقمي والسعر جاهزين.\n\nوبعد ما تحول دوس 'أنا حولت'"
-                    kb={"inline_keyboard":[[{"text":f"💳 ادفع {price} ج - {net_name}","url":pay_link}],[{"text":"📩 أنا حولت","callback_data":f"transferred_{key}"},{"text":"🔙 رجوع","callback_data":"menu"}]]}
+                    txt=f"{NAMES_AR.get(key,key)}\n\n💰 السعر: {price} ج\n\n💳 {net_name} كاش:\n📱 {num}\n👤 {PAY_NAME}\n\n👇 دوس على زرار الدفع تحت، هيدخلك على لوحة المفاتيح مكتوب فيها:\n\n`{ussd}`\n\nلو مفتحش، انسخ الكود اللي فوق ده والصقه في لوحة الاتصال ودوس اتصال، وبعد ما تحول دوس 'أنا حولت'"
+                    kb={"inline_keyboard":[[{"text":f"💳 ادفع {price} ج - {net_name} - اتصال","url":pay_link}],[{"text":"📩 أنا حولت","callback_data":f"transferred_{key}"},{"text":"🔙 رجوع","callback_data":"menu"}]]}
                 self.edit(chat_id,msg_id,txt,kb); return
             if d.startswith("confirm_yes_"):
                 parts=d.split("_"); uid=int(parts[2]); key="_".join(parts[3:])
@@ -424,7 +432,7 @@ class handler(BaseHTTPRequestHandler):
                 except: pass
                 return
             if chat_id==ADMIN_ID and text=="/helpadmin":
-                requests.post(f"{API}/sendMessage", json={"chat_id":chat_id,"text":"👑 أوامر المطور - بالعامية برضو ينفع:\n\nعدل سعر حماية الهاتف لـ 200\nغير رقم الكاش لـ 01000000000\nغير رقم أورانج لـ 01200000000\nغير رقم اتصالات لـ 01100000000\nغير رقم وي لـ 01500000000\nضيف نكتة ...\nفعل 123456\nضيف صاحبي 123456 من غير فلوس\nاحظر 123456\nغير القناة لـ @القناة\n\nأو بالأوامر:\n/setprice prot_phone 200\n/setpay 01000000000"}); return
+                requests.post(f"{API}/sendMessage", json={"chat_id":chat_id,"text":"👑 أوامر المطور - بالعامية برضو ينفع:\n\nعدل سعر حماية الهاتف لـ 200\nغير رقم الكاش لـ 01000000000\nغير رقم أورانج لـ 01200000000\nغير رقم اتصالات لـ 01100000000\nغير رقم وي لـ 01500000000\nضيف نكتة ...\nفعل 123456\nضيف صاحبي 123456 من غير فلوس\nاحظر 123456\nغير القناة لـ @القناة"}); return
             if text.startswith("/activate") and chat_id==ADMIN_ID:
                 try:
                     uid=int(text.split()[1]); ACTIVATED.add(uid)
