@@ -46,7 +46,7 @@ def steps_kb(k,idx,tot):
 def ask_ai(text):
     if not GROQ_KEY: return None
     try:
-        r=requests.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":f"Bearer {GROQ_KEY}","Content-Type":"application/json"},json={"model":"llama-3.3-70b-versatile","messages":[{"role":"system","content":"انت مساعد مصري، بتتكلم بالعامية المصرية. بتساعد المطور في بوت تليجرام. لو طلب اضافة خاصية، رد بالظبط: ADD_FEATURE: اسم الخاصية | الوصف. لو طلب تعديل سعر، رد: EDIT_PRICE: اسم الحاجة | السعر. لو طلب نكتة، رد: ADD_JOKE: النكتة. لو كلام عادي، رد عليه بالعامية المصرية زي صاحبه."},{"role":"user","content":text}]},timeout=20).json()
+        r=requests.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":f"Bearer {GROQ_KEY}","Content-Type":"application/json"},json={"model":"openai/gpt-oss-20b","messages":[{"role":"system","content":"انت مساعد مصري، بتتكلم بالعامية المصرية. بتساعد المطور في بوت تليجرام. لو طلب اضافة خاصية، رد بالظبط: ADD_FEATURE: اسم الخاصية | الوصف. لو طلب تعديل سعر، رد: EDIT_PRICE: اسم الحاجة | السعر. لو طلب نكتة، رد: ADD_JOKE: النكتة. لو كلام عادي، رد عليه بالعامية المصرية زي صاحبه."},{"role":"user","content":text}]},timeout=20).json()
         return r["choices"][0]["message"]["content"]
     except: return None
 def talk(t):
