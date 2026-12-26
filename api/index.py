@@ -1,8 +1,9 @@
 import os,json,requests,random,string,re,base64,html
 from http.server import BaseHTTPRequestHandler
-TOKEN=os.environ.get("BOT_TOKEN");GROQ_KEY=os.environ.get("GROQ_KEY");CH=os.environ.get("BOT_CHANNEL","@abdo13136");API=f"https://api.telegram.org/bot{TOKEN}";AID=int(os.environ.get("ADMIN_ID","0"));AU=os.environ.get("ADMIN_USER","@ABDOMOTAWER");PN=os.environ.get("PAY_NUMBER","01000000000");PNA=os.environ.get("PAY_NAME","Ahmed")
-BAN=set();ACC=set([AID]);LANG={};ST={};ACT={};LIVE={};VID={};VCNT={};FEATURES={}
-MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي","choose":"🎲 اختارك"}
+TOKEN=os.environ.get("BOT_TOKEN");CH="@abdo13136";API=f"https://api.telegram.org/bot{TOKEN}"
+AID=8263914328;AU="@ABDOMOTAWER";PN="01041446716";PNA="Ahmed"
+BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={}
+MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي"}
 def is_act(u,k=None):
     if u==AID: return True
     if k is None: return u in ACT and len(ACT.get(u,set()))>0
@@ -13,11 +14,11 @@ NA={"daily":"🛠️ الأدوات","lessons":"📚 الدروس","prot_phone":
 JA=["😂 مرة واحد محشش راح للدكتور قاله بنسى كتير، قاله من امتى؟ قاله من امتى ايه؟"]
 STP={"prot_phone":["🔒 1: ببصمة + رقم سري","🔒 2: شغل العثور على هاتفي","🔒 3: امسح تطبيق غريب"],"prot_social":["🛡️ 1: غير كلمة السر","🛡️ 2: تحقق بخطوتين","🛡️ 3: اربط رقمك + ايميلك"],"prot_pes":["⚽ 1: اربط كونامي + جوجل","⚽ 2: تحقق بخطوتين","⚽ 3: غير الباسورد"],"prot_pubg":["🎮 1: اربط فيس + رقمك + ايميلك","🎮 2: تحقق بخطوتين","🎮 3: غير الباسورد"],"prot_link":["🔍 1: ابعت اللينك للبوت","🔍 2: لو مشكوك متدوسش"],"prot_py":["🐍 1: درس بايثون 1","🐍 2: جرب print"]}
 LES={f"l{i}":f"📚 الدرس {i}\nشرح الدرس {i}.\n🎥 https://www.youtube.com/watch?v=rfscVS0vtbw" for i in range(1,101)}
-LN={"ar":"🇪🇬 عربي","en":"🇺🇸 English"}
-LANG_KB={"inline_keyboard":[[{"text":LN["ar"],"callback_data":"lang_ar"},{"text":LN["en"],"callback_data":"lang_en"}]]}
-TR={"ar":["📚 الدروس","🛠️ الأدوات","🔒 حماية هاتف","🛡️ حماية سوشيال","🔍 كاشف روابط","🐍 بايثون","🔥 شامل","⚽ بيس","🎮 بابجي","🎮 شحن بابجي","🎬 صانع فيديوهات - 5 مجاني","💳 طرق الدفع","📢 قناتنا","🔙 رجوع","اختار من القايمة 👇","السعر","حول على الرقم ده","متسجل باسم","حول وهات سكرين 📸","📩 أنا حولت"],"en":["📚 Lessons","🛠️ Tools","🔒 Phone","🛡️ Social","🔍 Link","🐍 Python","🔥 Full","⚽ PES","🎮 PUBG","🎮 PUBG Charge","🎬 Video Maker - 5 Free","💳 Payment","📢 Channel","🔙 Back","Choose 👇","Price","Transfer to","Registered as","Send screenshot 📸","📩 I Transferred"]}
+LN={"ar":"🇪🇬 عربي","en":"🇺🇸 English","fr":"🇫🇷 Français","es":"🇪🇸 Español","de":"🇩🇪 Deutsch","it":"🇮🇹 Italiano","pt":"🇵🇹 Português","ru":"🇷🇺 Русский","tr":"🇹🇷 Türkçe","hi":"🇮🇳 हिन्दी"}
+LANG_KB={"inline_keyboard":[[{"text":LN["ar"],"callback_data":"lang_ar"},{"text":LN["en"],"callback_data":"lang_en"}],[{"text":LN["fr"],"callback_data":"lang_fr"},{"text":LN["es"],"callback_data":"lang_es"}],[{"text":LN["de"],"callback_data":"lang_de"},{"text":LN["it"],"callback_data":"lang_it"}],[{"text":LN["pt"],"callback_data":"lang_pt"},{"text":LN["ru"],"callback_data":"lang_ru"}],[{"text":LN["tr"],"callback_data":"lang_tr"},{"text":LN["hi"],"callback_data":"lang_hi"}]]}
+TR={"ar":["📚 الدروس","🛠️ الأدوات","🔒 حماية هاتف","🛡️ حماية سوشيال","🔍 كاشف روابط","🐍 بايثون","🔥 شامل","⚽ بيس","🎮 بابجي","🎮 شحن بابجي","🎬 صانع فيديوهات - 5 مجاني","💳 طرق الدفع","📢 قناتنا","🔙 رجوع","اختار من القايمة 👇","السعر","حول على الرقم ده","متسجل باسم","حول وهات سكرين 📸","📩 أنا حولت"],"en":["📚 Lessons","🛠️ Tools","🔒 Phone","🛡️ Social","🔍 Link","🐍 Python","🔥 Full","⚽ PES","🎮 PUBG","🎮 PUBG Charge","🎬 Video Maker - 5 Free","💳 Payment","📢 Channel","🔙 Back","Choose 👇","Price","Transfer to","Registered as","Send screenshot 📸","📩 I Transferred"],"fr":["📚 Leçons","🛠️ Outils","🔒 Téléphone","🛡️ Social","🔍 Lien","🐍 Python","🔥 Tout","⚽ PES","🎮 PUBG","🎮 Recharge PUBG","🎬 Vidéo - 5 Gratuits","💳 Paiement","📢 Chaîne","🔙 Retour","Choisir 👇","Prix","Transférer à","Enregistré sous","Envoyez capture 📸","📩 J'ai transféré"],"es":["📚 Lecciones","🛠️ Herramientas","🔒 Teléfono","🛡️ Social","🔍 Enlace","🐍 Python","🔥 Todo","⚽ PES","🎮 PUBG","🎮 Recarga PUBG","🎬 Video - 5 Gratis","💳 Pago","📢 Canal","🔙 Atrás","Elegir 👇","Precio","Transferir a","Registrado como","Envía captura 📸","📩 Transferí"],"de":["📚 Lektionen","🛠️ Tools","🔒 Handy","🛡️ Social","🔍 Link","🐍 Python","🔥 Alles","⚽ PES","🎮 PUBG","🎮 Aufladen","🎬 Video - 5 Kostenlos","💳 Zahlung","📢 Kanal","🔙 Zurück","Wählen 👇","Preis","Überweisen an","Registriert als","Screenshot senden 📸","📩 Überwiesen"],"it":["📚 Lezioni","🛠️ Strumenti","🔒 Telefono","🛡️ Social","🔍 Link","🐍 Python","🔥 Tutto","⚽ PES","🎮 PUBG","🎮 Ricarica","🎬 Video - 5 Gratis","💳 Pagamento","📢 Canale","🔙 Indietro","Scegli 👇","Prezzo","Trasferisci a","Registrato come","Invia screenshot 📸","📩 Ho trasferito"],"pt":["📚 Aulas","🛠️ Ferramentas","🔒 Telefone","🛡️ Social","🔍 Link","🐍 Python","🔥 Tudo","⚽ PES","🎮 PUBG","🎮 Recarga","🎬 Vídeo - 5 Grátis","💳 Pagamento","📢 Canal","🔙 Voltar","Escolher 👇","Preço","Transferir para","Registrado como","Envie print 📸","📩 Transferi"],"ru":["📚 Уроки","🛠️ Инструменты","🔒 Телефон","🛡️ Соцсети","🔍 Ссылка","🐍 Python","🔥 Всё","⚽ PES","🎮 PUBG","🎮 Пополнение","🎬 Видео - 5 Бесплатно","💳 Оплата","📢 Канал","🔙 Назад","Выбрать 👇","Цена","Перевести на","Зарегистрирован как","Пришли скрин 📸","📩 Перевёл"],"tr":["📚 Dersler","🛠️ Araçlar","🔒 Telefon","🛡️ Sosyal","🔍 Bağlantı","🐍 Python","🔥 Tümü","⚽ PES","🎮 PUBG","🎮 Yükle","🎬 Video - 5 Ücretsiz","💳 Ödeme","📢 Kanal","🔙 Geri","Seç 👇","Fiyat","Transfer et","Kayıtlı isim","Görüntü gönder 📸","📩 Transfer Ettim"],"hi":["📚 पाठ","🛠️ उपकरण","🔒 फोन","🛡️ सोशल","🔍 लिंक","🐍 पायथन","🔥 सब कुछ","⚽ PES","🎮 PUBG","🎮 रिचार्ज","🎬 वीडियो - 5 फ्री","💳 भुगतान","📢 चैनल","🔙 वापस","चुनें 👇","कीमत","पर ट्रांसफर करें","के नाम पर","स्क्रीनशॉट भेजें 📸","📩 ट्रांसफर किया"]}
 def T(cid): return TR.get(LANG.get(cid,"ar"),TR["ar"])
-DISC="⚠️ تحذير مهم:\nالبوت للحماية والتعليم فقط، للخير بس.\nممنوع: سرقة حساب، اختراق حد، سحب صور حد، ابتزاز، لينك ملغوم، فيروس.\nموافق؟\nالأدمن: "+AU
+DISC="⚠️ تحذير مهم:\nالبوت للحماية والاختراق الأخلاقي فقط، للخير بس.\nأي بنت هي أختك أو أمك أو مراتك أو بنتك.\nاللي ما ترضاهوش على أختك أو أمك أو بنتك، ما ترضاهوش على بنات الناس.\nفمتعملش حاجة حرام.\nممنوع: سرقة حساب، اختراق حد، سحب صور حد، ابتزاز، لينك ملغوم، فيروس.\nأي استخدام في الشر حرام ومخالف للقانون، وانت اللي هتتحاسب.\nالمطور بريء.\nموافق؟\nالأدمن: "+AU
 def main_kb(cid=None):
     t=T(cid)
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
@@ -27,7 +28,7 @@ def main_kb(cid=None):
 def back_kb(cid=None): return {"inline_keyboard":[[{"text":T(cid)[13],"callback_data":"menu"}]]}
 def pay_txt(cid,k): t=T(cid);return f"{NA[k]}\n\n💰 {t[15]}: {PR[k]} ج\n\n💳 {t[16]}:\n📱 {PN}\n👤 {t[17]}: {PNA}\n\n{t[18]}"
 def pay_kb(cid,k): return {"inline_keyboard":[[{"text":T(cid)[19],"callback_data":f"transferred_{k}"}],[{"text":T(cid)[13],"callback_data":"menu"}]]}
-def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🎵 فيديو لصوت","callback_data":"toaudio"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🎲 اختارك","callback_data":"more_choose"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🎵 فيديو لصوت","callback_data":"toaudio"}],[{"text":"🗣️ ترجمة مباشرة","callback_data":"live"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def pubg_kb(): return {"inline_keyboard":[[{"text":"60 شدة - 60 ج","callback_data":"uc60"},{"text":"325 شدة - 275 ج","callback_data":"uc325"}],[{"text":"660 شدة - 560 ج","callback_data":"uc660"},{"text":"1800 شدة - 1370 ج","callback_data":"uc1800"}],[{"text":"3850 شدة - 2730 ج","callback_data":"uc3850"},{"text":"8100 شدة - 5375 ج","callback_data":"uc8100"}],[{"text":"سيزون 50 - 335 ج","callback_data":"season50"},{"text":"سيزون 100 - 670 ج","callback_data":"season100"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def lessons_kb(pg=1):
     s=(pg-1)*10+1;e=min(pg*10,100);r=[];i=s
@@ -43,72 +44,89 @@ def lessons_kb(pg=1):
 def steps_kb(k,idx,tot):
     if idx<tot-1: return {"inline_keyboard":[[{"text":"✅ عملتها - اللي بعدها ➡️","callback_data":f"prot_next_{k}_{idx+1}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
-def ask_ai(text):
-    if not GROQ_KEY: return None
-    try:
-        r=requests.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":f"Bearer {GROQ_KEY}","Content-Type":"application/json"},json={"model":"openai/gpt-oss-20b","messages":[{"role":"system","content":"انت مساعد مصري، بتتكلم بالعامية المصرية. بتساعد المطور في بوت تليجرام. لو طلب اضافة خاصية، رد بالظبط: ADD_FEATURE: اسم الخاصية | الوصف. لو طلب تعديل سعر، رد: EDIT_PRICE: اسم الحاجة | السعر. لو طلب نكتة، رد: ADD_JOKE: النكتة. لو كلام عادي، رد عليه بالعامية المصرية زي صاحبه."},{"role":"user","content":text}]},timeout=20).json()
-        return r["choices"][0]["message"]["content"]
-    except: return None
 def talk(t):
     tl=t.lower()
-    if "ازيك" in tl or "عامل ايه" in tl or "سلام" in tl: return "هلا يا معلم 😎 انا تمام، انت عامل ايه؟ قولي عايز تعدل ايه؟"
-    if "شكرا" in tl or "تسلم" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
-    return "تمام يا معلم 👍 فهمتك، قولي بالظبط عايزني اعمل ايه؟"
+    if "ازيك" in tl or "عامل ايه" in tl: return "انا تمام يا معلم 😎 قولي عايز تعدل ايه؟ مثال: عدل سعر حماية الهاتف لـ 200"
+    if "شكرا" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
+    return "تمام يا معلم 👍 قولي اعمل ايه؟ مثال: ضيف خاصية اسرار بتعمل نصايح / ضيف نكتة ... / عدل سعر ..."
 def amaya(cid,text):
-    if cid!=AID: return "انت مش المطور، مقدرش انفذ اوامر غير من المطور 👑"
     t=text.lower().strip();orig=text.strip()
-    if "خاصية" in t and any(w in t for w in ["ضيف","اعمل","زود","حط"]):
+    if ("ضيف" in t or "اعمل" in t or "زود" in t) and "خاصية" in t:
         txt=orig
-        for w in ["ضيف خاصية","اعمل خاصية","زود خاصية","حط خاصية","ضيف","اعمل","زود","حط","خاصية"]: txt=txt.replace(w,"")
-        txt=txt.strip()
+        for w in ["ضيف خاصية","اعمل خاصية","زود خاصية","ضيف","اعمل","زود","خاصية"]: txt=txt.replace(w,"").strip()
         if "بتعمل" in txt: name,desc=txt.split("بتعمل",1)
+        elif "يعمل" in txt: name,desc=txt.split("يعمل",1)
         else: name,desc=txt,"خاصية جديدة"
-        name=name.strip()
-        if name: FEATURES[name]=desc.strip();return f"تمام يا معلم ✅ عملتها:\n✨ {name}\n⚙️ بتعمل: {desc.strip()}\nروح القايمة هتلاقيها."
-    if ("عدل" in t or "غير" in t) and "سعر" in t:
+        name=name.strip().replace("اسمها","").strip();desc=desc.strip()
+        if not name: return "تمام، قولي اسم الخاصية؟ مثال: ضيف خاصية اسرار بتعمل نصايح"
+        FEATURES[name]=desc;return f"تمام ✅ ضفت الخاصية وشغلتها:\n✨ {name}\n⚙️ بتعمل: {desc}\nروح القايمة هتلاقي زرارها ظهر."
+    if ("امسح" in t or "احذف" in t) and "خاصية" in t:
+        txt=orig
+        for w in ["امسح خاصية","احذف خاصية","امسح","احذف","خاصية"]: txt=txt.replace(w,"").strip()
+        if txt in FEATURES: del FEATURES[txt];return f"تمام ✅ مسحت خاصية {txt}"
+        return f"تمام، مفيش خاصية اسمها {txt}، اللي عندك: {list(FEATURES.keys())}"
+    if ("عدل" in t or "غير" in t) and ("سعر" in t or "جنيه" in t or "لـ" in t):
         n=re.findall(r'\d+',t)
-        if n:
-            pr=int(n[-1])
-            for k,v in NA.items():
-                if any(word in t for word in v.split()[:2]): PR[k]=pr;return f"تمام يا معلم ✅ عدلت {v} وخليته {pr} ج"
-    if "نكتة" in t and any(w in t for w in ["ضيف","زود","اعمل"]):
+        if not n: return "تمام، قولي السعر كام؟"
+        pr=int(n[-1]);k=None
+        if "هاتف" in t: k="prot_phone"
+        elif "سوشيال" in t: k="prot_social"
+        elif "روابط" in t or "رابط" in t: k="prot_link"
+        elif "بايثون" in t: k="prot_py"
+        elif "دروس" in t or "درس" in t: k="lessons"
+        elif "ادوات" in t or "أدوات" in t: k="daily"
+        elif "شامل" in t: k="prot_all"
+        elif "بيس" in t: k="prot_pes"
+        elif "بابجي" in t and "حماية" in t: k="prot_pubg"
+        elif "فيديو" in t: k="video_maker"
+        elif "60" in t: k="uc60"
+        elif "325" in t: k="uc325"
+        elif "660" in t: k="uc660"
+        elif "1800" in t: k="uc1800"
+        elif "3850" in t: k="uc3850"
+        elif "8100" in t: k="uc8100"
+        elif "سيزون" in t and "50" in t: k="season50"
+        elif "سيزون" in t and "100" in t: k="season100"
+        if k: PR[k]=pr;return f"تمام ✅ عدلت {NA.get(k,k)} وخليته {pr} ج"
+        return "تمام، عدل سعر ايه؟"
+    if ("ضيف" in t or "اعمل" in t or "زود" in t) and "نكتة" in t:
         j=orig
-        for w in ["ضيف نكتة","زود نكتة","اعمل نكتة","ضيف","زود","اعمل","نكتة"]: j=j.replace(w,"")
-        j=j.strip()
+        for w in ["ضيف نكتة","زود نكتة","اعمل نكتة","ضيف","اعمل","زود"]: j=j.replace(w,"").strip()
         if j: JA.append(j);return f"تمام ✅ ضفت النكتة:\n{j}"
+        return "تمام، ابعت النكتة كاملة"
     if "صاحبي" in t:
         n=re.findall(r'\d+',t)
         if n: u=int(n[0]);add_act(u,"prot_all");ACC.add(u);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، صاحبك فعلك ✅","reply_markup":main_kb(u)});return f"تمام ✅ فعلت صاحبك {u}"
+        return "تمام، ابعت: ضيف صاحبي 123456"
     if "قناة" in t:
         m=re.search(r'@\w+',orig)
         if m: globals()["CH"]=m.group(0);return f"تمام ✅ غيرت القناة لـ {globals()['CH']}"
+        return "تمام، ابعت: غير القناة لـ @القناة"
     if "رقم" in t and ("دفع" in t or "كاش" in t):
         n=re.findall(r'01\d+',t)
         if n: globals()["PN"]=n[0];return f"تمام ✅ غيرت رقم الدفع لـ {n[0]}"
+        return "تمام، ابعت: غير رقم الدفع لـ 01000000000"
     if "اسم" in t and "كاش" in t:
         if "لـ" in orig: globals()["PNA"]=orig.split("لـ")[-1].strip();return f"تمام ✅ غيرت اسم الكاش لـ {globals()['PNA']}"
+        return "تمام، قولي الاسم الجديد؟"
     if "فعل" in t or "افتح" in t:
         n=re.findall(r'\d+',t)
         if n: u=int(n[0]);add_act(u,"prot_all");requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، حسابك اتفعل ✅","reply_markup":main_kb(u)});return f"تمام ✅ فعلت {u}"
+        return "تمام، فعل مين؟"
     if "احظر" in t or "حظر" in t or "بان" in t:
         n=re.findall(r'\d+',t)
         if "فك" in t:
             if n: BAN.discard(int(n[0]));return f"تمام ✅ فكيت الحظر عن {n[0]}"
+            return "تمام، افك عن مين؟"
         if n: u=int(n[0]);BAN.add(u);ACT.pop(u,None);return f"تمام ✅ حظرت {u}"
-    ai=ask_ai(text)
-    if not ai: return None
-    if ai.startswith("ADD_FEATURE:"):
-        parts=ai.replace("ADD_FEATURE:","").split("|");name=parts[0].strip();desc=parts[1].strip() if len(parts)>1 else "خاصية جديدة";FEATURES[name]=desc;return f"تمام يا معلم ✅ فهمتك زي الانسان، ضفت:\n✨ {name}\n⚙️ بتعمل: {desc}"
-    if ai.startswith("EDIT_PRICE:"):
-        parts=ai.replace("EDIT_PRICE:","").split("|");name_txt=parts[0].strip().lower()
-        try: pr=int(re.findall(r'\d+',parts[1])[0])
-        except: return "تمام، السعر كام؟"
-        for k,v in NA.items():
-            if any(word in name_txt for word in v.split()[:2]): PR[k]=pr;return f"تمام يا معلم ✅ عدلت {v} وخليته {pr} ج"
-        return "تمام، عدل سعر ايه؟"
-    if ai.startswith("ADD_JOKE:"):
-        j=ai.replace("ADD_JOKE:","").strip();JA.append(j);return f"تمام ✅ ضفت النكتة:\n{j}"
-    return ai
+        return "تمام، احظر مين؟"
+    if "امسح" in t or "احذف" in t:
+        if "نكتة" in t:
+            if JA: j=JA.pop();return f"تمام ✅ مسحت اخر نكتة:\n{j}"
+            return "تمام، مفيش نكت"
+        return "تمام، امسح ايه؟"
+    if t.startswith("اعمل") or t.startswith("ضيف") or t.startswith("عدل") or t.startswith("غير"): return "تمام ✅ قولي اعمل ايه بالظبط؟ مثال: ضيف خاصية اسرار بتعمل نصايح / عدل سعر ..."
+    return None
 def is_mem(u):
     try: r=requests.get(f"{API}/getChatMember",params={"chat_id":CH,"user_id":u},timeout=5).json();return r.get("result",{}).get("status") in ["member","administrator","creator"]
     except: return False
@@ -149,7 +167,6 @@ class handler(BaseHTTPRequestHandler):
                 r.append([{"text":"🔙 رجوع","callback_data":"menu"}]);self.edit(cid,mid,"✨ المزيد - 20 خاصية:\nدوس على أي واحدة:",{"inline_keyboard":r});return
             if d.startswith("more_"):
                 k=d.replace("more_","")
-                if k=="choose": ST[cid]="choose";self.edit(cid,mid,"🎲 اختارك:\nابعتلي خيارين كده:\nاحمد | محمد\nاو: احمد و محمد",back_kb(cid));return
                 if k=="zakhrafa": ST[cid]="zakhrafa";self.edit(cid,mid,"✨ ابعت النص وهزخرفهولك.",back_kb(cid));return
                 if k=="tts": ST[cid]="tts";self.edit(cid,mid,"🔊 ابعت النص وهحوله لصوت.",back_kb(cid));return
                 if k=="v2a": ST[cid]="toaudio";self.edit(cid,mid,"🎵 ابعت فيديو وهحوله لصوت.",back_kb(cid));return
@@ -193,6 +210,10 @@ class handler(BaseHTTPRequestHandler):
             if d=="myid": self.edit(cid,mid,f"🆔 ID:\n`{cid}`",back_kb(cid));return
             if d=="download": ST[cid]="download";self.edit(cid,mid,"📥 ابعت لينك الفيديو.",back_kb(cid));return
             if d=="toaudio": ST[cid]="toaudio";self.edit(cid,mid,"🎵 ابعت فيديو أو لينك.",back_kb(cid));return
+            if d=="live": self.edit(cid,mid,"🗣️ ترجمة مباشرة:",{"inline_keyboard":[[{"text":"🇪🇬 عربي - انجليزي","callback_data":"live_ar_en"},{"text":"🇺🇸 انجليزي - عربي","callback_data":"live_en_ar"}],[{"text":"🛑 قفل","callback_data":"live_off"},{"text":"🔙 رجوع","callback_data":"menu"}]]});return
+            if d.startswith("live_"):
+                if d=="live_off": LIVE.pop(cid,None);ST.pop(cid,None);self.edit(cid,mid,"🛑 قفلت الترجمة.",daily_kb());return
+                pr=d.replace("live_","");my,ot=pr.split("_");LIVE[cid]=(my,ot);ST[cid]="live_chat";self.edit(cid,mid,f"✅ ترجمة {my} <-> {ot}\nابعت جملة.",back_kb(cid));return
             if d=="checklink": ST[cid]="checklink";self.edit(cid,mid,"🔍 ابعت اللينك.",back_kb(cid));return
             if d=="calc": ST[cid]="calc";self.edit(cid,mid,"🧮 ابعت عملية: 5+5*2",back_kb(cid));return
             if d=="pubg_charge": self.edit(cid,mid,"🎮 شحن بابجي:",pubg_kb());return
@@ -224,8 +245,6 @@ class handler(BaseHTTPRequestHandler):
             if cid==AID and text and not text.startswith("/"):
                 ed=amaya(cid,text)
                 if ed: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":ed});return
-                ai2=ask_ai(text)
-                if ai2: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":ai2});return
                 requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":talk(text)});return
             if cid!=AID and text and not text.startswith("/") and ST.get(cid,"")=="" and not msg.get("photo") and not msg.get("video"): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"دوس على الزراير يا معلم، انا مش بتكلم غير مع المطور بس 👑","reply_markup":main_kb(cid)});return
             if msg.get("photo"):
@@ -252,6 +271,11 @@ class handler(BaseHTTPRequestHandler):
                 except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"ابعت العدد بس، مثال: 3","reply_markup":back_kb(cid)})
                 return
             if s.startswith("pubg_id_"): ST.pop(cid,None);k=s.replace("pubg_id_","");requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🚀 اشحن!\n{NA.get(k,k)} - {PR.get(k)} ج\nID بابجي: `{text}`\nمن: `{cid}`","reply_markup":{"inline_keyboard":[[{"text":"✅ تم الشحن","callback_data":f"shipped_{cid}_{k}"}]]}});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"⏳ جاري شحن {NA.get(k,k)}...","reply_markup":back_kb(cid)});return
+            if s=="live_chat":
+                my,ot=LIVE.get(cid,("ar","en"))
+                try: has_ar=any('\u0600'<=c<='\u06FF' for c in text);src=my if has_ar else ot;dst=ot if has_ar else my;r=requests.get("https://api.mymemory.translated.net/get",params={"q":text,"langpair":f"{src}|{dst}"},timeout=10).json();tr=r.get("responseData",{}).get("translatedText",text);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🗣️ ترجمة:\n{tr}","reply_markup":daily_kb()})
+                except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"مش قادر اترجم","reply_markup":daily_kb()})
+                return
             if s=="count": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"📝 حروف: {len(text)}\nكلمات: {len(text.split())}","reply_markup":daily_kb()});return
             if s=="repeat":
                 ST.pop(cid,None)
@@ -274,12 +298,9 @@ class handler(BaseHTTPRequestHandler):
             if s=="checklink": ST.pop(cid,None);bad=["free","gift","win","hack","crack","bit.ly"];sus=any(b in text.lower() for b in bad);t="⚠️ مشكوك فيه! متدوسش." if sus else "✅ شكله تمام.";requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🔍 {text}\n\n{t}","reply_markup":daily_kb()});return
             if s=="calc":
                 ST.pop(cid,None)
-                try:
-                    if not re.match(r'^[0-9+\-*/(). ]+$',text): raise ValueError
-                    res=eval(text,{"__builtins__":{}});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🧮 النتيجة: {res}","reply_markup":daily_kb()})
+                try: res=eval(text,{"__builtins__":{}});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🧮 النتيجة: {res}","reply_markup":daily_kb()})
                 except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"غلط، جرب: 5+5*2","reply_markup":daily_kb()})
                 return
-            if s=="choose": ST.pop(cid,None);opts=[o.strip() for o in re.split(r'\||,| و | او ',text) if o.strip()];requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🎲 اخترت لك: {random.choice(opts)}" if opts else "ابعتلي خيارين كده: احمد | محمد","reply_markup":daily_kb()});return
             if s=="zakhrafa": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✨ الزخرفة:\n✦ {text} ✦\n★ {text} ★","reply_markup":back_kb(cid)});return
             if s=="tts": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🔊 هحول النص ده لصوت:\n{text}\nافتح: https://ttsmp3.com","reply_markup":back_kb(cid)});return
             if s=="aiimg": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🎨 وصف الصورة:\n{text}","reply_markup":back_kb(cid)});return
