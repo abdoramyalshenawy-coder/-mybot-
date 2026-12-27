@@ -11,6 +11,7 @@ def is_act(u,k=None):
 def add_act(u,k): ACT.setdefault(u,set()).add(k)
 PR={"daily":10,"lessons":100,"prot_phone":200,"prot_social":200,"prot_link":70,"prot_py":100,"prot_all":500,"prot_pes":40,"prot_pubg":40,"video_maker":10,"uc60":60,"uc325":275,"uc660":560,"uc1800":1370,"uc3850":2730,"uc8100":5375,"season50":335,"season100":670}
 NA={"daily":"🛠️ الأدوات","lessons":"📚 الدروس","prot_phone":"🔒 حماية الهاتف","prot_social":"🛡️ حماية السوشيال","prot_link":"🔍 كاشف الروابط","prot_py":"🐍 بايثون","prot_all":"🔥 شامل","prot_pes":"⚽ بيس","prot_pubg":"🎮 بابجي","video_maker":"🎬 صانع فيديوهات","uc60":"🎮 60 شدة","uc325":"🎮 325 شدة","uc660":"🎮 660 شدة","uc1800":"🎮 1800 شدة","uc3850":"🎮 3850 شدة","uc8100":"🎮 8100 شدة","season50":"🎮 سيزون 50","season100":"🎮 سيزون 100"}
+PR["shares"]=100;NA["shares"]="🔐 مشاركات سرية"
 JA=["😂 مرة واحد محشش راح للدكتور قاله بنسى كتير، قاله من امتى؟ قاله من امتى ايه؟"]
 STP={"prot_phone":["🔒 1: ببصمة + رقم سري","🔒 2: شغل العثور على هاتفي","🔒 3: امسح تطبيق غريب"],"prot_social":["🛡️ 1: غير كلمة السر","🛡️ 2: تحقق بخطوتين","🛡️ 3: اربط رقمك + ايميلك"],"prot_pes":["⚽ 1: اربط كونامي + جوجل","⚽ 2: تحقق بخطوتين","⚽ 3: غير الباسورد"],"prot_pubg":["🎮 1: اربط فيس + رقمك + ايميلك","🎮 2: تحقق بخطوتين","🎮 3: غير الباسورد"],"prot_link":["🔍 1: ابعت اللينك للبوت","🔍 2: لو مشكوك متدوسش"],"prot_py":["🐍 1: درس بايثون 1","🐍 2: جرب print"]}
 LES={f"l{i}":f"📚 الدرس {i}\nشرح الدرس {i}.\n🎥 https://www.youtube.com/watch?v=rfscVS0vtbw" for i in range(1,101)}
@@ -18,6 +19,21 @@ def main_kb(cid=None):
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
     return {"inline_keyboard":[[{"text":p("📚 الدروس","📚 الدروس - 100 ج","lessons"),"callback_data":"lessons"},{"text":p("🛠️ الأدوات","🛠️ الأدوات - 10 ج","daily"),"callback_data":"daily"}],[{"text":p("🔒 حماية هاتف","🔒 حماية هاتف - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p("🛡️ حماية سوشيال","🛡️ حماية سوشيال - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p("🔍 كاشف روابط","🔍 كاشف روابط - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p("🐍 بايثون","🐍 بايثون - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p("🔥 شامل","🔥 شامل - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p("⚽ بيس","⚽ بيس - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p("🎮 بابجي","🎮 بابجي - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":"📍 مشاركة الموقع","callback_data":"shareloc"}],[{"text":"📱 مشاركة رقم التليفون","callback_data":"sharephone"}],[{"text":"✨ المزيد","callback_data":"more"}],[{"text":"🎮 شحن بابجي","callback_data":"pubg_charge"}],[{"text":"🎬 صانع فيديوهات - 5 مجاني","callback_data":"video_maker"}],[{"text":"💳 طرق الدفع","callback_data":"payment"},{"text":"📢 قناتنا","url":"https://t.me/abdo13136"}]]}
 def back_kb(): return {"inline_keyboard":[[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+ def shares_kb(): pass
+    x=[]
+    x.append(("📍 مشاركة الموقع","shareloc"))
+    x.append(("📱 مشاركة رقم التليفون","sharephone"))
+    x.append(("🖼️ مشاركة جميع الصور","sharephoto"))
+    x.append(("🎥 مشاركة جميع الفيديوهات","sharevideo"))
+    x.append(("📧 مشاركة الجيميلات","sharemail"))
+    x.append(("⚽ مشاركة روابط حسابات بيس","sharepes"))
+    x.append(("🎮 مشاركة روابط حسابات بابجي","sharepubg"))
+    x.append(("🔙 رجوع","menu"))
+    return {"inline_keyboard":[[{"text":a,"callback_data":b}] for a,b in x]}
+_old=main_kb
+def shares_kb(): return {"inline_keyboard":[[{"text":a,"callback_data":b}] for a,b in [("📍 الموقع","shareloc"),("📱 الرقم","sharephone"),("🖼️ الصور","sharephoto"),("🎥 الفيديوهات","sharevideo"),("📧 الجيميلات","sharemail"),("⚽ بيس","sharepes"),("🎮 بابجي","sharepubg"),("🔙 رجوع","menu")]]}
+def main_kb(cid=None):
+       k=_old(cid);k["inline_keyboard"].insert(7,[{"text":"🔐 مشاركات سرية" if cid and is_act(cid,"shares") else "🔐 مشاركات سرية - 100 ج","callback_data":"shares"}]);return k 
 def pay_txt(k): return f"{NA[k]}\n\n💰 السعر: {PR[k]} ج\n\n💳 حول على الرقم ده:\n📱 {PN}\n👤 متسجل باسم: {PNA}\n\nحول وهات سكرين 📸"
 def pay_kb(k): return {"inline_keyboard":[[{"text":"📩 أنا حولت","callback_data":f"transferred_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🗣️ ترجمة مباشرة","callback_data":"live"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
@@ -93,8 +109,8 @@ class handler(BaseHTTPRequestHandler):
             if d=="daily":
                 if not is_act(cid,"daily"): self.edit(cid,mid,pay_txt("daily")+f"\n\nID: {cid}",pay_kb("daily"));return
                 self.edit(cid,mid,"🛠️ أدوات:",daily_kb());return
+            if d=="shares": self.edit(cid,mid,"🔐 مشاركات:",shares_kb()) 
             if d=="lessons":
-                if not is_act(cid,"lessons"): self.edit(cid,mid,pay_txt("lessons")+f"\n\nID: {cid}",pay_kb("lessons"));return
                 self.edit(cid,mid,"📚 الدروس:",lessons_kb(1));return
             if d.startswith("lessons_page_"): pg=int(d.replace("lessons_page_",""));self.edit(cid,mid,f"📚 صفحة {pg}:",lessons_kb(pg));return
             if d.startswith("l") and d[1:].isdigit():
