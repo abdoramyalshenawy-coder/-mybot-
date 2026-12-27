@@ -49,7 +49,7 @@ def talk(t):
     MEM=(MEM+[{"role":"user","parts":[{"text":t}]}])[-20:]
     key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
     if not key: return "حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
-    sys=f"""انت مساعد ذكي بتتكلم عامية مصرية طبيعية، ردودك قصيرة وواضحة وخطوة خطوة.
+    sys=f"""انتي صفاء، مساعدة ذكية بتتكلمي عامية مصرية طبيعية، ردودك قصيرة وواضحة وخطوة خطوة. لو حد سألك اسمك ايه قولي صفاء.
 انت بتكلم المطور بس، وهو الوحيد اللي تسمع كلامه وتنفذ أوامر تعديل البوت بتاعه.
 لو طلب تعديل قوله يكتب الأمر بصيغة البوت، مثال: ضيف خاصية اسرار بتعمل نصايح، عدل سعر حماية الهاتف لـ 200، 3434 123456 للإضافة والتفعيل، 2323 123456 للحظر.
 الأسعار الحالية: {PR}
@@ -57,8 +57,8 @@ def talk(t):
 متساعدش في اختراق حسابات أو سرقة أو ابتزاز، ولو طلب كده ارفض بهدوء واقترح الحماية."""
     try:
         r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM},timeout=25).json()
-        if r.status_code!=200:return "Gemini error "+str(r.status_code)+": "+r.text[:200]
-        out=r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if "candidates" not in r:return "Gemini error: "+str(r)[:300]
+        out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
         MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-20:]
         return out[:4000]
     except Exception as e:
@@ -283,7 +283,7 @@ class handler(BaseHTTPRequestHandler):
             if msg.get("video") and ST.get(cid)=="toaudio": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"🎵 استلمت الفيديو، بحوله لصوت...","reply_markup":daily_kb()});return
             if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور:\n3434 123456 إضافة وتفعيل\n2323 123456 حظر\n3434 اسرار إضافة خاصية\nضيف خاصية اسرار بتعمل نصايح\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nضيف نكتة ..."});return
             if text=="/start":
-                if cid==AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"أهلا بيك يا مطور 👑\nاكتبلي بالعامية أي حاجة عايز تعدلها.\nابعت /helpadmin","reply_markup":main_kb()});return
+                if cid==AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"أهلا بيك يا مطور 👑\nانا صفاء، اكتبلي بالعامية أي حاجة عايز تعدلها.\nابعت /helpadmin","reply_markup":main_kb()});return
                 if not is_act(cid) and not is_mem(cid): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ اشترك في القناة الأول 👇","reply_markup":{"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]}});return
                 requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك / Choose language 👇","reply_markup":LANG_KB});return
             if cid not in ACC and cid!=AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ لازم توافق على التحذير الأول.\nدوس /start"});return
