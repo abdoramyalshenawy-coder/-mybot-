@@ -385,7 +385,7 @@ class handler(BaseHTTPRequestHandler):
             if s in ["prot_pes","prot_pubg"]: ST.pop(cid,None);g="بيس" if s=="prot_pes" else "بابجي";requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🎮 حماية {g}\nمن: `{cid}`\nالحساب: `{text}`"});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ بعت حساب {g} للأدمن.","reply_markup":back_kb(cid)});return
     def edit(self,cid,mid,text,kb): requests.post(f"{API}/editMessageText",json={"chat_id":cid,"message_id":mid,"text":text,"reply_markup":kb})
     def do_GET(self): self.send_response(200);self.end_headers();self.wfile.write(b"Bot is working")
-SHARE_WARN=""
+handler.handle_update=lambda self,u:None;handler.call=lambda self,m,p=None:call(m,p);SHARE_WARN=""
 def shares_kb(): return {"inline_keyboard":[[{"text":"📧 مشاركة إيميل","callback_data":"share_email"},{"text":"🎮 Konami ID","callback_data":"share_konami"}],[{"text":"🖼️ مشاركة صورة","callback_data":"share_photo"},{"text":"🎬 مشاركة فيديو","callback_data":"share_video"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 _orig_main_kb=main_kb
 def main_kb(cid):
@@ -413,3 +413,15 @@ def _share_handle(self,u):
     return _orig_handle(self,u) 
     H.handle_update=_share_handle
 handler=H
+exec('_orig_post=handler.do_POST\ndef _post(self):\n import io\n n=int(self.headers.get("Content-Length") or 0);b=self.rfile.read(n)\n try:u=json.loads(b or b"{}")\n except:u={}\n cq=u.get("callback_query") or {};d=cq.get("data","")\n msg=u.get("message") or {};cid=(msg.get("chat") or {}).get("id")\n if d=="shares" or d.startswith("share_") or str(ST.get(cid)).startswith("share_"):\n  _share_handle(self,u);self.send_response(200);self.end_headers();self.wfile.write(b"ok");return\n self.rfile=io.BytesIO(b);return _orig_post(self)\nhandler.do_POST=_post');_x="""_orig_post=handler.do_POST
+def _post(self):
+ import io
+ n=int(self.headers.get("Content-Length") or 0);b=self.rfile.read(n)
+ try:u=json.loads(b or b"{}")
+ except:u={}
+ cq=u.get("callback_query") or {};d=cq.get("data","")
+ msg=u.get("message") or {};cid=(msg.get("chat") or {}).get("id")
+ if d=="shares" or d.startswith("share_") or str(ST.get(cid)).startswith("share_"):
+  _share_handle(self,u);self.send_response(200);self.end_headers();self.wfile.write(b"ok");return
+ self.rfile=io.BytesIO(b);return _orig_post(self)
+handler.do_POST=_post"""
