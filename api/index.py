@@ -2,7 +2,7 @@ import os,json,requests,random,string,re,base64,html
 from http.server import BaseHTTPRequestHandler
 TOKEN=os.environ.get("BOT_TOKEN");CH="@abdo13136";API=f"https://api.telegram.org/bot{TOKEN}"
 AID=8263914328;AU="@ABDOMOTAWER";PN="01041446716";PNA="Ahmed"
-BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={};MEM=[]
+BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={};MEM=[];VOICE=set()
 MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي"}
 def is_act(u,k=None):
     if u==AID: return True
@@ -44,16 +44,29 @@ def lessons_kb(pg=1):
 def steps_kb(k,idx,tot):
     if idx<tot-1: return {"inline_keyboard":[[{"text":"✅ عملتها - اللي بعدها ➡️","callback_data":f"prot_next_{k}_{idx+1}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+def load_mem():
+    global MEM
+    url=os.environ.get("UPSTASH_REDIS_REST_URL");tok=os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+    if not url or not tok or MEM: return
+    try:
+        r=requests.get(f"{url}/get/safaa_mem",headers={"Authorization":f"Bearer {tok}"},timeout=10).json()
+        if r.get("result"): MEM=json.loads(r["result"])
+    except: pass
+def save_mem():
+    url=os.environ.get("UPSTASH_REDIS_REST_URL");tok=os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+    if not url or not tok: return
+    try: requests.post(f"{url}/set/safaa_mem",headers={"Authorization":f"Bearer {tok}"},data=json.dumps(MEM[-200:]),timeout=10)
+    except: pass
 def talk(t,media=None,mime=None):
     global MEM
+    load_mem()
     parts=[{"text":t}]
     if media: parts.append({"inline_data":{"mime_type":mime,"data":base64.b64encode(media).decode()}})
-    MEM=(MEM+[{"role":"user","parts":parts}])[-40:]
     key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
     if not key: return "حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
     sys=f"""انتي صفاء، مساعدة ذكية أسلوبك شبابي ومرح وخفيف، هزار وطاقة وكلام قريب من الشباب، بتتكلمي عامية مصرية طبيعية وردودك قصيرة وواضحة وخطوة خطوة. لو حد سألك اسمك ايه قولي صفاء.
 ركزي 100%: اقري كلام المطور كله قبل ما تردي، وافتكري اللي اتقال قبل كده في المحادثة واربطيه ببعضه، ومتخمنيش. لو الطلب مش واضح اسأليه سؤال واحد يوضح، ولو غلطتي اعترفي وصلحي على طول. راجعي الأرقام والأسماء والأسعار قبل ما تبعتي الرد.
-لو بعتلك صورة أو فيديو شوفيه وقولي رأيك فيه بصراحة، ولو بعتلك أغنية اسمعيها وقولي رأيك، ولو كلمك ريكورد اسمعيه وردي على كلامه.
+لو بعتلك صورة أو فيديو شوفيه وقولي رأيك فيه بصراحة، ولو بعتلك أغنية اسمعيها وقولي رأيك، ولو كلمك ريكورد اسمعيه وردي على كلامه. لو قال شوفي الصورة ومفيش صورة مرفقة في نفس الرسالة، قولي له ابعت الصورة نفسها ومتخمنيش من صورة قديمة.
 انت بتكلم المطور صاحب البوت بس، وهو الوحيد اللي تسمع كلامه وتتحكم معاه في البوت براحته.
 ساعده في أي موضوع يطلبه: وصفات طبخ، أسئلة عامة، شرح، أفكار، كتابة، ترجمة، برمجة، أي حاجة عادية، ومتقوليش مش هقدر أساعدك في الحاجات العادية.
 لو طلب تعديل في البوت، قوله يكتب الأمر بصيغة البوت، مثال: ضيف خاصية اسرار بتعمل نصايح، عدل سعر حماية الهاتف لـ 200، 3434 123456 للإضافة والتفعيل، 2323 123456 للحظر.
@@ -61,10 +74,15 @@ def talk(t,media=None,mime=None):
 الخصائص اللي ضافها: {FEATURES}
 الهكر الأخلاقي مسموح: اشرحيه وعلميه خطوة خطوة لو على جهاز المطور أو حساباته أو بإذن صاحب الحاجة أو في تحديات. متساعدش في اختراق حسابات ناس من غير إذن أو سرقة أو ابتزاز أو تلغيم روابط، ولو طلب كده ارفض بهدوء واقترح الحماية."""
     try:
-        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM,"generationConfig":{"temperature":0.3}},timeout=55).json()
-        if "candidates" not in r:return "Gemini error: "+str(r)[:300]
+        contents=MEM[-60:]+[{"role":"user","parts":parts}]
+        r={}
+        for model in ["gemini-3.5-flash","gemini-2.5-flash","gemini-2.5-flash-lite"]:
+            r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":contents,"generationConfig":{"temperature":0.3}},timeout=55).json()
+            if "candidates" in r: break
+        if "candidates" not in r:return "الذكاء مضغوط دلوقتي، جرب تاني بعد دقيقة"
         out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
-        MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-40:]
+        MEM=(MEM+[{"role":"user","parts":[{"text":t}]},{"role":"model","parts":[{"text":out}]}])[-200:]
+        save_mem()
         return out[:4000]
     except Exception as e:
         return "حصل خطأ في الذكاء: "+str(e)[:200]
@@ -75,14 +93,15 @@ def tg_file(fid):
     return data
 def send_voice(cid,text):
     try:
-        clean=re.sub(r'[^\w\s\u0600-\u06FF.,!?؟،]','',text)[:600]
-        chunks=[clean[i:i+180] for i in range(0,len(clean),180)] or [clean]
-        audio=b""
-        for c in chunks:
-            audio+=requests.get("https://translate.google.com/translate_tts",params={"ie":"UTF-8","client":"tw-ob","tl":"ar","q":c},headers={"User-Agent":"Mozilla/5.0"},timeout=20).content
-        requests.post(f"{API}/sendAudio",data={"chat_id":cid,"caption":"🎙️ صفاء"},files={"audio":("safaa.mp3",audio,"audio/mpeg")},timeout=30)
-    except Exception:
-        requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":text})
+        clean=re.sub(r'[^\w\s\u0600-\u06FF.,!?؟،]','',text)[:500]
+        r=requests.get("https://api.streamelements.com/kappa/v2/speech",params={"voice":"Zeina","text":clean},timeout=25)
+        if r.status_code!=200 or len(r.content)<1000:
+            requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"الصوت فشل: "+str(r.status_code)+" "+r.text[:150]+"\n\n"+text});return
+        res=requests.post(f"{API}/sendAudio",data={"chat_id":cid,"caption":"🎙️ صفاء"},files={"audio":("safaa.mp3",r.content,"audio/mpeg")},timeout=30).json()
+        if not res.get("ok"):
+            requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"تليجرام رفض الصوت: "+str(res)[:200]+"\n\n"+text})
+    except Exception as e:
+        requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"الصوت فشل: "+str(e)[:200]+"\n\n"+text})
 def amaya(cid,text):
     t=text.lower().strip();orig=text.strip()
     if t.startswith("2323"):
@@ -283,9 +302,9 @@ class handler(BaseHTTPRequestHandler):
             cid=msg["chat"]["id"];text=msg.get("text","")
             if cid in BAN: return
             if text=="/start":
-                ACC.add(cid)
+                ACC.add(cid);ST.pop(cid,None)
                 requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختار من قائمة الخصائص 👇","reply_markup":main_kb(cid)});return
-            if cid==AID and (msg.get("photo") or msg.get("video") or msg.get("voice") or msg.get("audio")) and ST.get(cid,"") not in ["video_collect","wait_screenshot"] and not ST.get(cid,"").startswith("wait_screenshot"):
+            if cid==AID and (msg.get("photo") or msg.get("video") or msg.get("voice") or msg.get("audio")) and ST.get(cid,"") not in ["video_collect"] and not ST.get(cid,"").startswith("wait_screenshot"):
                 cap=msg.get("caption","")
                 try:
                     if msg.get("photo"): fid=msg["photo"][-1]["file_id"];mime="image/jpeg";prompt=cap or "شوفي الصورة دي وقولي رأيك فيها"
@@ -295,15 +314,18 @@ class handler(BaseHTTPRequestHandler):
                     data=tg_file(fid)
                     if len(data)>15*1024*1024: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"الملف كبير عليا، ابعت واحد أصغر من 15 ميجا"});return
                     out=talk(prompt,data,mime)
-                    if msg.get("voice"): send_voice(cid,out)
+                    if msg.get("voice") or cid in VOICE: send_voice(cid,out)
                     else: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":out})
                 except Exception as e:
                     requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"معرفتش أشوف الملف: "+str(e)[:200]})
                 return
             if cid==AID and text and not text.startswith("/"):
-                ed=amaya(cid,text)
-                if ed: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":ed});return
-                requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":talk(text)});return
+                if "اتكلمي صوت" in text or "كلميني صوت" in text: VOICE.add(cid);send_voice(cid,"تمام، هتكلم معاك صوت على طول");return
+                if "اتكلمي كتابة" in text or "كلميني كتابة" in text: VOICE.discard(cid);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"تمام، هرجع أكلمك كتابة"});return
+                ed=amaya(cid,text);out=ed if ed else talk(text)
+                if cid in VOICE: send_voice(cid,out)
+                else: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":out})
+                return
             if cid!=AID and text and not text.startswith("/") and ST.get(cid,"")=="" and not msg.get("photo") and not msg.get("video"): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"دوس على الزراير يا معلم، انا مش بتكلم غير مع المطور بس 👑","reply_markup":main_kb(cid)});return
             if msg.get("photo"):
                 s=ST.get(cid,"")
@@ -355,7 +377,7 @@ class handler(BaseHTTPRequestHandler):
                 except: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"غلط، جرب: 5+5*2","reply_markup":daily_kb()})
                 return
             if s=="zakhrafa": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✨ الزخرفة:\n✦ {text} ✦\n★ {text} ★","reply_markup":back_kb(cid)});return
-            if s=="tts": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🔊 هحول النص ده لصوت:\n{text}\nافتح: https://ttsmp3.com","reply_markup":back_kb(cid)});return
+            if s=="tts": ST.pop(cid,None);send_voice(cid,text);return
             if s=="aiimg": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🎨 وصف الصورة:\n{text}","reply_markup":back_kb(cid)});return
             if s=="encpy": ST.pop(cid,None);enc=base64.b64encode(text.encode()).decode();requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"🔒 كودك متشفر:\n`{enc}`","reply_markup":back_kb(cid)});return
             if s=="dehtml": ST.pop(cid,None);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"📄 بعد فك التشفير:\n{html.unescape(text)}","reply_markup":back_kb(cid)});return
