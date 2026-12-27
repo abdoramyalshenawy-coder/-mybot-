@@ -249,7 +249,7 @@ class handler(BaseHTTPRequestHandler):
             cid=msg["chat"]["id"];text=msg.get("text","")
             if cid in BAN: return
             if cid==AID and text and not text.startswith("/"):
-                ed=amaya(cid,text)
+                ed=amaya(cid,text);ed=talk(cid,text) if ed and "سمعتك" in str(ed) else ed 
                 if ed: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":ed});return
                 requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":talk(text)});return
             if cid!=AID and text and not text.startswith("/") and ST.get(cid,"")=="" and not msg.get("photo") and not msg.get("video"): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"دوس على الزراير يا معلم، انا مش بتكلم غير مع المطور بس 👑","reply_markup":main_kb(cid)});return
