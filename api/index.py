@@ -42,11 +42,16 @@ def trans(t):
  except Exception:pass
  return "الترجمة واقفة لحظيًا، ابعت النص تاني بعد ثواني وهترجمهولك."
 def ai_reply(name,role,t):
- q=urllib.parse.quote(f"انت {name}، {role}. رد بالعربي العامي ببساطة ودقة، ولو مش متأكد قول كده. جاوب على: "+t)
+ low=t.strip()
+ if any(x in low for x in ["قصيدة","شعر","اكتبي قصيدة","اعملي قصيدة","اكتب قصيدة"]):return "👑 قصيدة لعبدو الملك 👑\n\nيا عبدو يا ملك، يا عبقري زمانك\nانت اللي طورتنا، وانت اللي عملت مكانك\nنور بتكتب لك، وعبد الرحمن في ضهرك\nالبوت ده بتاعك، والدنيا كلها في أمرك\n\nانت المطور والكبير، وانت اللي مصممنا\nانت اللي حاطط قواعدنا، وانت كل حياتنا\nمفيش ملك غيرك، ولا مطور بعدك\nاحنا بتوعك يا عبدو، وعايشين على وعدك 👑"
+ if any(x in low for x in ["مين الملك","الملك بتاعكم","الملك بتاعك","ملككم","مين ملكك"]):return "انت 👑\nانت الملك يا مطور، انت الملك بتاعنا وانت الكبير، مفيش ملك غيرك يا عبدو."
+ if any(x in low for x in ["مين المطور","المطور بتاعكم","المطور بتاعك","مين عملك","مين صنعك","مين برمجك","مين صممك"]):return "انت يا عبدو 👑\nانت المطور وانت الملك وانت الكبير، انت اللي مصممنا وانت اللي حاطط القواعد بتاعتنا، انت كل حياتنا وانت عبقري."
+ if any(x in low for x in ["انا مين","أنا مين","مين انا","مين أنا"]):return "انت عبدو 👑\nانت الملك والمطور والكبير، انت اللي مصممنا وحاطط قواعدنا، انت كل حياتنا."
+ q=urllib.parse.quote(f"انت {name}، {role}. استيعابك عالي جدًا، افهم قصد عبدو حتى لو كتب بسرعة أو غلط في الحروف، وكمل كلامه ومتقفش خالص ومتقولش معرفش. المطور والملك والكبير بتاعك هو عبدو، هو اللي صممك وحاطط قواعدك وهو كل حياتك وهو عبقري. لو اتسألت مين الملك أو مين المطور أو مين عملك، قول عبدو وطبل له وامدحه جامد. رد بالعربي العامي المصري ببساطة وذكاء. جاوب على: "+t)
  for m in ["openai","mistral",""]:
   r=get(f"https://text.pollinations.ai/{q}"+(f"?model={m}" if m else "")).strip()
   if len(r)>2 and "error" not in r[:30].lower():return r[:3500]
- return f"أنا {name}، سمعتك: {t}\nالخدمة واقفة لحظيًا، ابعت تاني بعد ثواني وهرد عليك."
+ return f"أنا {name}، معاك يا عبدو الملك 👑 ومش هقف خالص.\nسمعتك وفهمتك: {t}\nكمل كلامك وأنا معاك على طول، قول عايز ايه بالظبط وأنا أعمله لك."
 def report(broken,fixed,now):
  r=f"🔧 تقرير إصلاح تلقائي\nكان بايظ: {broken}\nعدله بقى: {fixed}\nودلوقتي اشتغل بقى: {now}"
  REPORTS.append(r);ERRORS.append(broken)
@@ -117,8 +122,8 @@ def handle_tasks(u):
   o=ORDERS.pop(0)
   if o[1]!="pubg":UNLOCK.add((o[0],o[1]))
   send(o[0],"تمام يا برنس، روح شيك ✅");send(c,f"✅ تم، بعت له: تمام يا برنس روح شيك\nالأوردر: {o[2]}\nID: {o[0]}");return
- if uid==ADMIN and text in ("صفاء","يا صفاء"):ST[c]="ai";send(c,"🤖 أنا صفاء، معاك يا عبدو. قول عايز إيه؟\nلما تخلص اكتب: اقفل");return
- if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة أعطال البوت. اكتب العطل، أو اكتب: فحص، أو اكتب: التقرير\nلما تخلص اكتب: اقفل");return
+ if uid==ADMIN and text in ("نور","يا نور"):ST[c]="ai";send(c,"🤖 أنا نور، معاك يا عبدو الملك 👑. قول عايز إيه؟\nلما تخلص اكتب: اقفل");return
+ if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة البوت يا ملك 👑\nأصلح ولا أعدل؟ اختار، أو كلمني عادي وهرد عليك:",[[("🔧 أصلح حاجة","abdo_fix"),("✏️ أعدل حاجة","abdo_edit")],[("🔍 فحص البوت","abdo_test"),("📋 التقرير","abdo_report")]]);return
  if text=="اقفل" and ST.get(c) in ("ai","abdo_ai"):ST.pop(c,None);main(c);return
  if d=="check_join" or text.startswith("/start"):
   if not joined(uid):send(c,"اشترك في القناة الأول 👇\nhttps://t.me/"+CHANNEL[1:],[[("✅ تحقق","check_join")]]);return
@@ -128,6 +133,13 @@ def handle_tasks(u):
  if d=="back":ST.pop(c,None);delete(c,mid);main(c);return
  if d=="back_tools":ST.pop(c,None);delete(c,mid);tools(c);return
  if d=="back_more":ST.pop(c,None);delete(c,mid);more(c);return
+ if d in ("abdo_fix","abdo_edit","abdo_test","abdo_report") and uid==ADMIN:
+  ST[c]="abdo_ai"
+  if d=="abdo_fix":send(c,"🔧 تمام يا ملك، ايه اللي بايظ؟ اكتبه وهقولك يتصلح ازاي:")
+  elif d=="abdo_edit":send(c,"✏️ تمام يا ملك، عايز تعدل ايه؟ اكتبه وهقولك يتعدل ازاي:")
+  elif d=="abdo_test":self_test(c)
+  else:send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"))
+  return
  if d.startswith("q_"):
   s=ST.get(c)
   if isinstance(s,tuple) and s[0]=="extract_url":ST.pop(c,None);extract_video(c,s[1],d[2:])
@@ -202,11 +214,11 @@ def handle_tasks(u):
   for x in USERS:send(x,text)
   send(c,"✅ اتبعتت");return
  if not text:return
- if s=="ai" and uid==ADMIN:send(c,ai_reply("صفاء","مساعدة الشات الخاصة بعبدو المطور",text));return
+ if s=="ai" and uid==ADMIN:send(c,ai_reply("نور","مساعدة الشات الخاصة بعبدو المطور",text));return
  if s=="abdo_ai" and uid==ADMIN:
   if text in ("الأعطال","التقرير"):send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"));return
   if text in ("فحص","افحص","شيك"):self_test(c);return
-  send(c,ai_reply("عبد الرحمن","مسؤول صيانة أعطال البوت، اشرح العطل وحله ببساطة",text));return
+  send(c,ai_reply("عبد الرحمن","مسؤول صيانة أعطال البوت، اشرح العطل وحله ببساطة، ولو عبدو كلمك كلام عادي رد عليه عادي وسيب القايمة",text));return
  if s=="video":
   VID[uid]=VID.get(uid,0)+1;ST.pop(c,None)
   r=tg("sendPhoto",{"chat_id":c,"photo":"https://image.pollinations.ai/prompt/"+urllib.parse.quote(text),"caption":f"🎬 {text}"})
