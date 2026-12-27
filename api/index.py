@@ -44,26 +44,45 @@ def lessons_kb(pg=1):
 def steps_kb(k,idx,tot):
     if idx<tot-1: return {"inline_keyboard":[[{"text":"✅ عملتها - اللي بعدها ➡️","callback_data":f"prot_next_{k}_{idx+1}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
-def talk(t):
+def talk(t,media=None,mime=None):
     global MEM
-    MEM=(MEM+[{"role":"user","parts":[{"text":t}]}])[-20:]
+    parts=[{"text":t}]
+    if media: parts.append({"inline_data":{"mime_type":mime,"data":base64.b64encode(media).decode()}})
+    MEM=(MEM+[{"role":"user","parts":parts}])[-40:]
     key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
     if not key: return "حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
-    sys=f"""انتي صفاء، مساعدة ذكية بتتكلمي عامية مصرية طبيعية، ردودك قصيرة وواضحة وخطوة خطوة. لو حد سألك اسمك ايه قولي صفاء.
+    sys=f"""انتي صفاء، مساعدة ذكية أسلوبك شبابي ومرح وخفيف، هزار وطاقة وكلام قريب من الشباب، بتتكلمي عامية مصرية طبيعية وردودك قصيرة وواضحة وخطوة خطوة. لو حد سألك اسمك ايه قولي صفاء.
+ركزي 100%: اقري كلام المطور كله قبل ما تردي، وافتكري اللي اتقال قبل كده في المحادثة واربطيه ببعضه، ومتخمنيش. لو الطلب مش واضح اسأليه سؤال واحد يوضح، ولو غلطتي اعترفي وصلحي على طول. راجعي الأرقام والأسماء والأسعار قبل ما تبعتي الرد.
+لو بعتلك صورة أو فيديو شوفيه وقولي رأيك فيه بصراحة، ولو بعتلك أغنية اسمعيها وقولي رأيك، ولو كلمك ريكورد اسمعيه وردي على كلامه.
 انت بتكلم المطور صاحب البوت بس، وهو الوحيد اللي تسمع كلامه وتتحكم معاه في البوت براحته.
 ساعده في أي موضوع يطلبه: وصفات طبخ، أسئلة عامة، شرح، أفكار، كتابة، ترجمة، برمجة، أي حاجة عادية، ومتقوليش مش هقدر أساعدك في الحاجات العادية.
 لو طلب تعديل في البوت، قوله يكتب الأمر بصيغة البوت، مثال: ضيف خاصية اسرار بتعمل نصايح، عدل سعر حماية الهاتف لـ 200، 3434 123456 للإضافة والتفعيل، 2323 123456 للحظر.
 الأسعار الحالية: {PR}
 الخصائص اللي ضافها: {FEATURES}
-متساعدش في اختراق حسابات أو سرقة أو ابتزاز، ولو طلب كده ارفض بهدوء واقترح الحماية."""
+الهكر الأخلاقي مسموح: اشرحيه وعلميه خطوة خطوة لو على جهاز المطور أو حساباته أو بإذن صاحب الحاجة أو في تحديات. متساعدش في اختراق حسابات ناس من غير إذن أو سرقة أو ابتزاز أو تلغيم روابط، ولو طلب كده ارفض بهدوء واقترح الحماية."""
     try:
-        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM},timeout=25).json()
+        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM,"generationConfig":{"temperature":0.3}},timeout=55).json()
         if "candidates" not in r:return "Gemini error: "+str(r)[:300]
         out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
-        MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-20:]
+        MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-40:]
         return out[:4000]
     except Exception as e:
         return "حصل خطأ في الذكاء: "+str(e)[:200]
+def tg_file(fid):
+    r=requests.get(f"{API}/getFile",params={"file_id":fid},timeout=15).json()
+    path=r["result"]["file_path"]
+    data=requests.get(f"https://api.telegram.org/file/bot{TOKEN}/{path}",timeout=30).content
+    return data
+def send_voice(cid,text):
+    try:
+        clean=re.sub(r'[^\w\s\u0600-\u06FF.,!?؟،]','',text)[:600]
+        chunks=[clean[i:i+180] for i in range(0,len(clean),180)] or [clean]
+        audio=b""
+        for c in chunks:
+            audio+=requests.get("https://translate.google.com/translate_tts",params={"ie":"UTF-8","client":"tw-ob","tl":"ar","q":c},headers={"User-Agent":"Mozilla/5.0"},timeout=20).content
+        requests.post(f"{API}/sendAudio",data={"chat_id":cid,"caption":"🎙️ صفاء"},files={"audio":("safaa.mp3",audio,"audio/mpeg")},timeout=30)
+    except Exception:
+        requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":text})
 def amaya(cid,text):
     t=text.lower().strip();orig=text.strip()
     if t.startswith("2323"):
@@ -161,8 +180,6 @@ class handler(BaseHTTPRequestHandler):
         if cb:
             cid=cb["message"]["chat"]["id"];mid=cb["message"]["message_id"];d=cb.get("data","")
             if cid in BAN: return
-            if d not in ["check"] and not d.startswith("lang_") and cid!=AID and not is_act(cid) and not is_mem(cid):
-                kb={"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]};self.edit(cid,mid,"⚠️ اشترك في القناة الأول 👇",kb);return
             if d=="check":
                 if cid==AID or is_mem(cid) or is_act(cid): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك / Choose language 👇","reply_markup":LANG_KB})
                 else: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"لسه مش مشترك، اشترك الأول 👇","reply_markup":{"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]}})
@@ -170,8 +187,7 @@ class handler(BaseHTTPRequestHandler):
             if d.startswith("lang_"): LANG[cid]=d.replace("lang_","");self.edit(cid,mid,DISC,{"inline_keyboard":[[{"text":"✅ موافق","callback_data":"accept"},{"text":"❌ مش موافق","callback_data":"reject"}]]});return
             if d=="accept": ACC.add(cid);self.edit(cid,mid,"✅ تمام، انت وافقت.\n\n"+T(cid)[14],main_kb(cid));return
             if d=="reject": ACC.discard(cid);self.edit(cid,mid,"❌ انت مش موافق.\nدوس /start تاني.",{"inline_keyboard":[[{"text":"🔄 ابدأ من الأول","callback_data":"restart"}]]});return
-            if d=="restart": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك 👇","reply_markup":LANG_KB});return
-            if cid not in ACC and cid!=AID: self.edit(cid,mid,"⚠️ لازم توافق على التحذير الأول.\nدوس /start",{"inline_keyboard":[[{"text":"🔄 ابدأ من الأول","callback_data":"restart"}]]});return
+            if d=="restart": ACC.add(cid);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختار من قائمة الخصائص 👇","reply_markup":main_kb(cid)});return
             if d.startswith("confirm_yes_"):
                 p=d.split("_");u=int(p[2]);k="_".join(p[3:]);n=NA.get(k,k);pr=PR.get(k,0)
                 if k.startswith("uc") or k.startswith("season"): ST[u]=f"pubg_id_{k}";requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ الفلوس وصلت! {n}\nابعت ID بابجي."});self.edit(cid,mid,f"✅ أكدت {pr} ج من {u}",back_kb(cid))
@@ -266,6 +282,24 @@ class handler(BaseHTTPRequestHandler):
         if msg:
             cid=msg["chat"]["id"];text=msg.get("text","")
             if cid in BAN: return
+            if text=="/start":
+                ACC.add(cid)
+                requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختار من قائمة الخصائص 👇","reply_markup":main_kb(cid)});return
+            if cid==AID and (msg.get("photo") or msg.get("video") or msg.get("voice") or msg.get("audio")) and ST.get(cid,"") not in ["video_collect","wait_screenshot"] and not ST.get(cid,"").startswith("wait_screenshot"):
+                cap=msg.get("caption","")
+                try:
+                    if msg.get("photo"): fid=msg["photo"][-1]["file_id"];mime="image/jpeg";prompt=cap or "شوفي الصورة دي وقولي رأيك فيها"
+                    elif msg.get("video"): fid=msg["video"]["file_id"];mime=msg["video"].get("mime_type","video/mp4");prompt=cap or "شوفي الفيديو ده وقولي رأيك فيه"
+                    elif msg.get("voice"): fid=msg["voice"]["file_id"];mime=msg["voice"].get("mime_type","audio/ogg");prompt="اسمعي الريكورد ده وردي على كلامي"
+                    else: fid=msg["audio"]["file_id"];mime=msg["audio"].get("mime_type","audio/mpeg");prompt=cap or "اسمعي الأغنية دي وقولي رأيك فيها"
+                    data=tg_file(fid)
+                    if len(data)>15*1024*1024: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"الملف كبير عليا، ابعت واحد أصغر من 15 ميجا"});return
+                    out=talk(prompt,data,mime)
+                    if msg.get("voice"): send_voice(cid,out)
+                    else: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":out})
+                except Exception as e:
+                    requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"معرفتش أشوف الملف: "+str(e)[:200]})
+                return
             if cid==AID and text and not text.startswith("/"):
                 ed=amaya(cid,text)
                 if ed: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":ed});return
@@ -283,11 +317,6 @@ class handler(BaseHTTPRequestHandler):
                     return
             if msg.get("video") and ST.get(cid)=="toaudio": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"🎵 استلمت الفيديو، بحوله لصوت...","reply_markup":daily_kb()});return
             if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور:\n3434 123456 إضافة وتفعيل\n2323 123456 حظر\n3434 اسرار إضافة خاصية\nضيف خاصية اسرار بتعمل نصايح\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nضيف نكتة ..."});return
-            if text=="/start":
-                if cid==AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"أهلا بيك يا مطور 👑\nانا صفاء، اكتبلي بالعامية أي حاجة عايز تعدلها.\nابعت /helpadmin","reply_markup":main_kb()});return
-                if not is_act(cid) and not is_mem(cid): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ اشترك في القناة الأول 👇","reply_markup":{"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]}});return
-                requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"اختر لغتك / Choose language 👇","reply_markup":LANG_KB});return
-            if cid not in ACC and cid!=AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ لازم توافق على التحذير الأول.\nدوس /start"});return
             s=ST.get(cid,"")
             if s=="video_desc": ST[cid]="video_count";VID[cid]={"desc":text};requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ قريت الوصف:\n`{text}`\n\nعايز كام صورة؟ مثال: 3","reply_markup":back_kb(cid)});return
             if s=="video_count":
