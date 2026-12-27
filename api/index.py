@@ -392,7 +392,7 @@ def main_kb(cid):
     kb=_orig_main_kb(cid)
     if not any(b.get("callback_data")=="shares" for r in kb["inline_keyboard"] for b in r): kb["inline_keyboard"].insert(-1,[{"text":"📤 مشاركات","callback_data":"shares"}])
     return kb
-_orig_handle=H.handle_update;H.handle_update=lambda self,u:_share_handle(self,u);handler=H 
+H=next(v for v in list(globals().values()) if isinstance(v,type) and issubclass(v,BaseHTTPRequestHandler) and v is not BaseHTTPRequestHandler);_orig_handle=H.handle_update;H.handle_update=lambda self,u:_share_handle(self,u);handler=H 
 def _share_handle(self,u):
     cq=u.get("callback_query")
     if cq:
