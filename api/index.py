@@ -2,7 +2,7 @@ import os,json,re,ast,html,secrets,string,urllib.request,urllib.parse
 from http.server import BaseHTTPRequestHandler
 TOKEN=os.environ.get("BOT_TOKEN","");ADMIN=8263914328
 CHANNEL="@abdo13136";GROUP=os.environ.get("GROUP","");PAY_NUM="01041446716";PAY_NAME="Ahmed"
-ST={};VID={};UNLOCK=set()
+ST={};VID={};UNLOCK=set();LANG={};USERS=set()
 PACKS=[("30 UC",22.5),("60 UC",45),("325 UC",225),("660 UC",450),("1800 UC",1125),("3850 UC",2250),("8100 UC",4500),("RP",360),("RP Elite",900),("RP 100 لفل",2800)]
 def tg(m,p):
  r=urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{m}",data=json.dumps(p).encode(),headers={"Content-Type":"application/json"})
@@ -18,7 +18,10 @@ def get(u):
 def member(ch,c):
  r=tg("getChatMember",{"chat_id":ch,"user_id":c});return (r.get("result") or {}).get("status") in ("member","administrator","creator")
 def joined(c):return c==ADMIN or (member(CHANNEL,c) and (not GROUP or member(GROUP,c)))
-def main(c):send(c,"القائمة الرئيسية 👇",[[("🛠 الأدوات - 50 جنيه","tools")],[("🤖 صفاء المساعدة الذكية","ai")],[("🎬 صانع فيديوهات","video")],[("🎮 شحن بابجي","pubg")],[("🔗 مشاركة شاملة - 100 جنيه","share")],[("🛡 حماية الهاتف","protect")],[("➕ المزيد - 70 جنيه","more")],[("👑 اشتراك شامل - 350 جنيه","pay_all")],[("💳 طريقة الدفع","pay_info"),("📢 قناتنا","channel")]])
+def main(c):
+ kb=[[("🛠 الأدوات - 50 جنيه","tools")],[("🤖 صفاء مساعدة الشات","ai")],[("🎬 صانع فيديوهات","video")],[("🎮 شحن بابجي","pubg")],[("🔗 مشاركة شاملة - 100 جنيه","share")],[("🛡 حماية الهاتف","protect")],[("➕ المزيد - 70 جنيه","more")],[("👑 اشتراك شامل - 350 جنيه","pay_all")],[("💳 طريقة الدفع","pay_info"),("📢 قناتنا","channel")]]
+ if c==ADMIN:kb.append([("👑 لوحة المطور","admin")])
+ send(c,"القائمة الرئيسية 👇",kb)
 def pay(c,price,w):ST[c]="pay_"+w;send(c,f"💳 حول {price} جنيه على {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل هنا.")
 def locked(c,w,price):
  if c==ADMIN or (c,w) in UNLOCK or (c,"all") in UNLOCK:return False
@@ -41,7 +44,7 @@ def trans(t):
  try:return json.loads(get("https://api.mymemory.translated.net/get?"+urllib.parse.urlencode({"q":t,"langpair":pair})))["responseData"]["translatedText"]
  except Exception:return "معرفتش أترجم، جرب تاني."
 def safaa(t):
- q=urllib.parse.quote("انت صفاء، مساعدة ذكية عندك معلومات عامة واسعة. ردي بالعربي ببساطة ودقة، ولو مش متأكدة قولي كده بدل ما تخترعي. جاوبي على: "+t)
+ q=urllib.parse.quote("انت صفاء، مساعدة الشات الذكية بتاعة عبدو المطور. عندك معلومات عامة واسعة في التاريخ والجغرافيا والعلوم والرياضة والتقنية واللغة والفن. ردي بالعربي المصري ببساطة ودقة، ولو المعلومة حديثة أو مش متأكدة قولي كده بدل ما تخترعي. جاوبي على: "+t)
  for m in ["openai","mistral",""]:
   r=get(f"https://text.pollinations.ai/{q}"+(f"?model={m}" if m else "")).strip()
   if len(r)>2 and "error" not in r[:30].lower():return r[:3500]
@@ -50,22 +53,28 @@ def handle(u):
  cq=u.get("callback_query") or {};msg=cq.get("message") or u.get("message") or {}
  c=(msg.get("chat") or {}).get("id");uid=(cq.get("from") or msg.get("from") or {}).get("id")
  if not c:return
+ USERS.add(uid)
  if cq:tg("answerCallbackQuery",{"callback_query_id":cq["id"]})
  d=cq.get("data","");text=(msg.get("text") or "").strip()
  if text=="/id":send(c,f"الآي دي بتاعك: {c}");return
+ if text=="/start":LANG.pop(uid,None)
  if d=="check_join" or text=="/start":
   if not joined(uid):
    links=f"📢 القناة: https://t.me/{CHANNEL[1:]}"+(f"\n👥 الجروب: https://t.me/{GROUP.lstrip('@')}" if GROUP else "")
    send(c,"اشترك في القناة والجروب الأول 👇\n"+links,[[("✅ اشتركت، تحقق","check_join")]]);return
+  if uid in LANG:main(c);return
   langs=["العربية","English","Français","Español","Deutsch","Italiano","Português","Русский","Türkçe","中文"]
   send(c,"اختر لغتك 🌍",[[("🌐 "+langs[i],"lang_"+str(i)),("🌐 "+langs[i+1],"lang_"+str(i+1))] for i in range(0,10,2)]);return
- if d.startswith("lang_") or d=="back":ST.pop(c,None);main(c);return
+ if d.startswith("lang_"):LANG[uid]=d[5:];ST.pop(c,None);main(c);return
+ if d=="back":ST.pop(c,None);main(c);return
+ if d=="admin" and uid==ADMIN:send(c,f"👑 لوحة المطور\nالمستخدمين: {len(USERS)}\nالمفتوح لهم: {len(UNLOCK)}",[[("📣 رسالة للكل","broadcast")],[("🔙 رجوع","back")]]);return
+ if d=="broadcast" and uid==ADMIN:ST[c]="broadcast";send(c,"ابعت الرسالة اللي هتروح لكل المستخدمين:");return
  if d=="channel":send(c,f"https://t.me/{CHANNEL[1:]}");return
  if d=="pay_info":send(c,f"💳 حول على {PAY_NUM}\nالاسم: {PAY_NAME}");return
  if d=="pay_all":pay(c,350,"all");return
  if d=="tools":tools(c);return
  if d=="more":more(c);return
- if d=="ai":ST[c]="ai";send(c,"🤖 أنا صفاء، اسألني أي حاجة:");return
+ if d=="ai":ST[c]="ai";send(c,"🤖 أنا صفاء مساعدة الشات، اسألني أي حاجة:");return
  if d=="protect":send(c,"🛡 حماية هاتفك:\n1) https://myaccount.google.com/security-checkup\n2) فعّل التحقق بخطوتين\n3) قفل شاشة قوي\n4) حدّث التطبيقات والنظام");return
  if d=="share":send(c,"🔗 مشاركة شاملة\nالاشتراك: 100 جنيه\n\nبقبولك انت هتختار بنفسك اللي هتشاركه وتبعته، ومفيش حاجة هتتاخد من تليفونك لوحدها.",[[("✅ قبول","share_accept"),("❌ رفض","share_reject")]]);return
  if d=="share_reject":send(c,"❌ تم الرفض.");return
@@ -88,6 +97,10 @@ def handle(u):
   if len(p)==3:UNLOCK.add((int(p[1]),p[2]));send(c,"✅ اتفتح")
   return
  s=ST.get(c,"")
+ if s=="broadcast" and uid==ADMIN and text:
+  ST.pop(c,None)
+  for x in USERS:send(x,text)
+  send(c,f"✅ اتبعتت لـ {len(USERS)} مستخدم");return
  if isinstance(s,tuple) and s[0]=="pubg_id" and text:
   if c==ADMIN:ST.pop(c,None);send(c,f"✅ طلبك كمطور مجاني: {s[1]}\nآي دي اللاعب: {text}")
   else:ST[c]=("pubg_pay",s[1],s[2],text);send(c,f"💳 حول {s[2]} جنيه على {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل.")
