@@ -17,23 +17,17 @@ JA=["😂 مرة واحد محشش راح للدكتور قاله بنسى كت�
 
 def main_kb(cid=None):
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
-    return {"inline_keyboard":[[{"text":p("📚 الدروس","📚 الدروس - 100 ج","lessons"),"callback_data":"lessons"},{"text":p("🛠️ الأدوات","🛠️ الأدوات - 10 ج","daily"),"callback_data":"daily"}],[{"text":p("🔒 حماية هاتف","🔒 حماية هاتف - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p("🛡️ حماية سوشيال","🛡️ حماية سوشيال - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p("🔍 كاشف روابط","🔍 كاشف روابط - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p("🐍 بايثون","🐍 بايثون - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p("🔥 شامل","🔥 شامل - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p("⚽ بيس","⚽ بيس - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p("🎮 بابجي","🎮 بابجي - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":"📍 مشاركة الموقع","callback_data":"shareloc"}],[{"text":"📱 مشاركة رقم التليفون","callback_data":"sharephone"}],[{"text":"✨ المزيد","callback_data":"more"}],[{"text":"🎮 شحن بابجي","callback_data":"pubg_charge"}],[{"text":"🎬 صانع فيديوهات - 5 مجاني","callback_data":"video_maker"}],[{"text":"💳 طرق الدفع","callback_data":"payment"},{"text":"📢 قناتنا","url":"https://t.me/abdo13136"}]]}
+    return {"inline_keyboard":[[{"text":p("📚 الدروس","📚 الدروس - 100 ج","lessons"),"callback_data":"lessons"},{"text":p("🛠️ الأدوات","🛠️ الأدوات - 10 ج","daily"),"callback_data":"daily"}],[{"text":p("🔒 حماية هاتف","🔒 حماية هاتف - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p("🛡️ حماية سوشيال","🛡️ حماية سوشيال - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p("🔍 كاشف روابط","🔍 كاشف روابط - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p("🐍 بايثون","🐍 بايثون - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p("🔥 شامل","🔥 شامل - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p("⚽ بيس","⚽ بيس - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p("🎮 بابجي","🎮 بابجي - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}],[{"text":"📍 مشاركة الموقع","callback_data":"shareloc"}],[{"text":"📱 مشاركة رقم التليفون","callback_data":"sharephone"}],[{"text":"✨ المزيد","callback_data":"more"}],[{"text":"🎮 شحن بابجي","callback_data":"pubg_charge"}],[{"text":"🎬 صانع فيديوهات - 5 مجاني","callback_data":"video_maker"}],[{"text":"💳 طرق الدفع","callback_data":"payment"},[{"text":"🔐 المشاركات","callback_data":"shares"}],[{"text":"📢 قناتنا","url":"https://t.me/abdo13136"}]]}
 def back_kb(): return {"inline_keyboard":[[{"text":"🔙 رجوع","callback_data":"menu"}]]}
- def shares_kb(): pass
-    x=[]
-    x.append(("📍 مشاركة الموقع","shareloc"))
-    x.append(("📱 مشاركة رقم التليفون","sharephone"))
-    x.append(("🖼️ مشاركة جميع الصور","sharephoto"))
-    x.append(("🎥 مشاركة جميع الفيديوهات","sharevideo"))
-    x.append(("📧 مشاركة الجيميلات","sharemail"))
-    x.append(("⚽ مشاركة روابط حسابات بيس","sharepes"))
-    x.append(("🎮 مشاركة روابط حسابات بابجي","sharepubg"))
-    x.append(("🔙 رجوع","menu"))
-    return {"inline_keyboard":[[{"text":a,"callback_data":b}] for a,b in x]}
-_old=main_kb
-def shares_kb(): return {"inline_keyboard":[[{"text":a,"callback_data":b}] for a,b in [("📍 الموقع","shareloc"),("📱 الرقم","sharephone"),("🖼️ الصور","sharephoto"),("🎥 الفيديوهات","sharevideo"),("📧 الجيميلات","sharemail"),("⚽ بيس","sharepes"),("🎮 بابجي","sharepubg"),("🔙 رجوع","menu")]]}
-def main_kb(cid=None):
-       k=_old(cid);k["inline_keyboard"].insert(7,[{"text":"🔐 مشاركات سرية" if cid and is_act(cid,"shares") else "🔐 مشاركات سرية - 100 ج","callback_data":"shares"}]);return k 
+def shares_kb(): return {"inline_keyboard":[[{"text":a,"callback_data":b}] for a,b in [("📍 مشاركة موقعي","shareloc"),("📱 مشاركة رقمي","sharephone"),("🖼️ مشاركة صوري","sharephoto"),("🎥 مشاركة فيديوهاتي","sharevideo"),("📧 مشاركة إيميلي","sharemail"),("⚽ رابط حسابي بيس","sharepes"),("🎮 رابط حسابي بابجي","sharepubg"),("🔙 رجوع","menu")]]}
+WARN={"shareloc":"()","sharephone":"(تحذير: هيتم إرسال رقم تليفونك للبوت)","sharephoto":"(تحذير: هيتم إرسال الصور اللي هتختارها بنفسك للبوت)","sharevideo":"(تحذير: هيتم إرسال الفيديوهات اللي هتختارها بنفسك للبوت)","sharemail":"(تحذير: هيتم إرسال الإيميل اللي هتكتبه بنفسك للبوت)","sharepes":"(تحذير: هيتم إرسال رابط حساب بيس اللي هتكتبه بنفسك للبوت)","sharepubg":"(تحذير: هيتم إرسال رابط حساب بابجي اللي هتكتبه بنفسك للبوت)"}
+def warn_kb(k): return {"inline_keyboard":[[{"text":"سماح","callback_data":"ok_"+k},{"text":"رفض","callback_data":"menu"}]]}
+def ok_phone(t): return bool(re.fullmatch(r"\+?\d{10,15}",t.strip()))
+def ok_mail(t): return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",t.strip()))
+def ok_link(t): return t.strip().startswith(("https://","http://"))
+def ok_file(sz): return bool(sz) and sz<=20*1024*1024
+    
+     
 def pay_txt(k): return f"{NA[k]}\n\n💰 السعر: {PR[k]} ج\n\n💳 حول على الرقم ده:\n📱 {PN}\n👤 متسجل باسم: {PNA}\n\nحول وهات سكرين 📸"
 def pay_kb(k): return {"inline_keyboard":[[{"text":"📩 أنا حولت","callback_data":f"transferred_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def daily_kb(): return {"inline_keyboard":[[{"text":"🔐 كلمة سر","callback_data":"gen_pass"},{"text":"📝 عداد","callback_data":"count"}],[{"text":"🔁 تكرار","callback_data":"repeat"},{"text":"🔗 اختصار","callback_data":"short"}],[{"text":"🌐 ترجمة","callback_data":"translate"},{"text":"😂 نكتة","callback_data":"joke"}],[{"text":"🆔 ID","callback_data":"myid"},{"text":"🖼️ QR","callback_data":"qr"}],[{"text":"📥 فيديو","callback_data":"download"},{"text":"🗣️ ترجمة مباشرة","callback_data":"live"}],[{"text":"🔍 فحص رابط","callback_data":"checklink"},{"text":"🧮 آلة حاسبة","callback_data":"calc"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
@@ -66,16 +60,9 @@ class handler(BaseHTTPRequestHandler):
             cid=cb["message"]["chat"]["id"];mid=cb["message"]["message_id"];d=cb.get("data","")
             if cid in BAN: return
             if d=="menu": ST.pop(cid,None);self.edit(cid,mid,"اختار من القايمة 👇",main_kb(cid));return
-            if d=="shareloc":
-                try: un=requests.get(f"{API}/getMe",timeout=10).json()["result"]["username"]
-                except: un="bot"
-                link=f"https://t.me/{un}?start=loc{cid}"
-                self.edit(cid,mid,f"📍 مشاركة الموقع\n\nابعت اللينك ده للشخص:\n{link}\n\nلو وافق وداس مشاركة موقعه، هيوصلك مكانه هنا على الخريطة.",back_kb());return
-            if d=="sharephone":
-                try: un=requests.get(f"{API}/getMe",timeout=10).json()["result"]["username"]
-                except: un="bot"
-                link=f"https://t.me/{un}?start=phone{cid}"
-                self.edit(cid,mid,f"📱 مشاركة رقم التليفون\n\nابعت اللينك ده للشخص:\n{link}\n\nلو وافق وداس مشاركة رقمه، هيوصلك رقمه هنا.",back_kb());return
+            if d=="shares": self.edit(cid,mid,"🔐 اختار اللي عايز تشاركه:",globals().get("shares_kb",back_kb)())
+            if d in globals().get("WARN",{}): self.edit(cid,mid,WARN[d],warn_kb(d))
+            if d.startswith("ok_") or (d in ("shareloc","sharephone","sharephoto","sharevideo","sharemail","sharepes","sharepubg") and "WARN" not in globals()): ST[cid]=d[3:] if d.startswith("ok_") else d;self.edit(cid,mid,{"shareloc":"📍 ابعت موقعك دلوقتي","sharephone":"📱 ابعت رقم تليفونك دلوقتي","sharephoto":"🖼️ ابعت الصور دلوقتي","sharevideo":"🎥 ابعت الفيديوهات دلوقتي","sharemail":"📧 اكتب إيميلك دلوقتي","sharepes":"⚽ ابعت رابط حساب بيس دلوقتي","sharepubg":"🎮 ابعت رابط حساب بابجي دلوقتي"}.get(ST[cid],"ابعت دلوقتي"),back_kb())
             if d.startswith("confirm_yes_"):
                 p=d.split("_");u=int(p[2]);k="_".join(p[3:])
                 if k.startswith("uc") or k.startswith("season"): ST[u]=f"pubg_id_{k}";send(u,f"✅ الفلوس وصلت! {NA.get(k,k)}\nابعت ID بابجي.");self.edit(cid,mid,f"✅ أكدت {PR.get(k,0)} ج من {u}",back_kb())
@@ -87,7 +74,7 @@ class handler(BaseHTTPRequestHandler):
             if d=="more":
                 r=[];items=list(MORE.items())
                 for i in range(0,len(items),2):
-                    row=[{"text":items[i][1],"callback_data":f"more_{items[i][0]}"}]
+                    row=[{def main"text":items[i][1],"callback_data":f"more_{items[i][0]}"}]
                     if i+1<len(items): row.append({"text":items[i+1][1],"callback_data":f"more_{items[i+1][0]}"})
                     r.append(row)
                 r.append([{"text":"🔙 رجوع","callback_data":"menu"}]);self.edit(cid,mid,"✨ المزيد:\nدوس على أي واحدة:",{"inline_keyboard":r});return
