@@ -56,7 +56,7 @@ def talk(t):
 الخصائص اللي ضافها: {FEATURES}
 متساعدش في اختراق حسابات أو سرقة أو ابتزاز، ولو طلب كده ارفض بهدوء واقترح الحماية."""
     try:
-        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM},timeout=25).json()
+        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM},timeout=25).json()
         if "candidates" not in r:return "Gemini error: "+str(r)[:300]
         out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
         MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-20:]
