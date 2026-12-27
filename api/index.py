@@ -23,7 +23,7 @@ def main_kb(cid=None):
     t=T(cid)
     def p(a,b,k): return a if (cid and is_act(cid,k)) else b
     dyn=[[{"text":f"✨ {n}","callback_data":f"feat_{n}"}] for n in FEATURES]
-    base=[[{"text":p(t[0],t[0]+" - 100 ج","lessons"),"callback_data":"lessons"},{"text":p(t[1],t[1]+" - 10 ج","daily"),"callback_data":"daily"}],[{"text":p(t[2],t[2]+" - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p(t[3],t[3]+" - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p(t[4],t[4]+" - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p(t[5],t[5]+" - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p(t[6],t[6]+" - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p(t[7],t[7]+" - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p(t[8],t[8]+" - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}]]+dyn+[[{"text":"✨ المزيد - 20 خاصية","callback_data":"more"}],[{"text":t[9],"callback_data":"pubg_charge"}],[{"text":t[10],"callback_data":"video_maker"}],[{"text":t[11],"callback_data":"payment"},{"text":t[12],"url":"https://t.me/abdo13136"}]]
+    base=[[{"text":p(t[0],t[0]+" - 100 ج","lessons"),"callback_data":"lessons"},{"text":p(t[1],t[1]+" - 10 ج","daily"),"callback_data":"daily"}],[{"text":p(t[2],t[2]+" - 200 ج","prot_phone"),"callback_data":"prot_phone"},{"text":p(t[3],t[3]+" - 200 ج","prot_social"),"callback_data":"prot_social"}],[{"text":p(t[4],t[4]+" - 70 ج","prot_link"),"callback_data":"prot_link"},{"text":p(t[5],t[5]+" - 100 ج","prot_py"),"callback_data":"prot_py"}],[{"text":p(t[6],t[6]+" - 500 ج","prot_all"),"callback_data":"prot_all"}],[{"text":p(t[7],t[7]+" - 40 ج","prot_pes"),"callback_data":"prot_pes"},{"text":p(t[8],t[8]+" - 40 ج","prot_pubg"),"callback_data":"prot_pubg"}]]+dyn+[[{"text":"ℹ️ معلومات عامة","callback_data":"info"}],[{"text":"✨ المزيد - 20 خاصية","callback_data":"more"}],[{"text":t[9],"callback_data":"pubg_charge"}],[{"text":t[10],"callback_data":"video_maker"}],[{"text":t[11],"callback_data":"payment"},{"text":t[12],"url":"https://t.me/abdo13136"}]]
     return {"inline_keyboard":base}
 def back_kb(cid=None): return {"inline_keyboard":[[{"text":T(cid)[13],"callback_data":"menu"}]]}
 def pay_txt(cid,k): t=T(cid);return f"{NA[k]}\n\n💰 {t[15]}: {PR[k]} ج\n\n💳 {t[16]}:\n📱 {PN}\n👤 {t[17]}: {PNA}\n\n{t[18]}"
@@ -57,13 +57,22 @@ def save_mem():
     if not url or not tok: return
     try: requests.post(f"{url}/set/safaa_mem",headers={"Authorization":f"Bearer {tok}"},data=json.dumps(MEM[-200:]),timeout=10)
     except: pass
+def gemini(sys,contents):
+    key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
+    if not key: return None,"حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
+    r={}
+    for model in ["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash","gemini-flash-lite-latest"]:
+        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":contents,"generationConfig":{"temperature":0.3}},timeout=55).json()
+        if "candidates" in r: return r["candidates"][0]["content"]["parts"][0]["text"].strip(),None
+    return None,"Gemini error: "+str(r)[:300]
+def info_answer(q):
+    out,err=gemini("انتي صفاء، بتجاوبي على أسئلة المعلومات العامة بالعامية المصرية، رد قصير وواضح ومفيد، ولو مش متأكدة قولي مش متأكدة ومتخمنيش. متساعدش في اختراق أو سرقة أو ابتزاز.",[{"role":"user","parts":[{"text":q}]}])
+    return err or out[:4000]
 def talk(t,media=None,mime=None):
     global MEM
     load_mem()
     parts=[{"text":t}]
     if media: parts.append({"inline_data":{"mime_type":mime,"data":base64.b64encode(media).decode()}})
-    key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
-    if not key: return "حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
     sys=f"""انتي صفاء، مساعدة ذكية أسلوبك شبابي ومرح وخفيف، هزار وطاقة وكلام قريب من الشباب، بتتكلمي عامية مصرية طبيعية وردودك قصيرة وواضحة وخطوة خطوة. لو حد سألك اسمك ايه قولي صفاء.
 ركزي 100%: اقري كلام المطور كله قبل ما تردي، وافتكري اللي اتقال قبل كده في المحادثة واربطيه ببعضه، ومتخمنيش. لو الطلب مش واضح اسأليه سؤال واحد يوضح، ولو غلطتي اعترفي وصلحي على طول. راجعي الأرقام والأسماء والأسعار قبل ما تبعتي الرد.
 لو بعتلك صورة أو فيديو شوفيه وقولي رأيك فيه بصراحة، ولو بعتلك أغنية اسمعيها وقولي رأيك، ولو كلمك ريكورد اسمعيه وردي على كلامه. لو قال شوفي الصورة ومفيش صورة مرفقة في نفس الرسالة، قولي له ابعت الصورة نفسها ومتخمنيش من صورة قديمة.
@@ -74,13 +83,8 @@ def talk(t,media=None,mime=None):
 الخصائص اللي ضافها: {FEATURES}
 الهكر الأخلاقي مسموح: اشرحيه وعلميه خطوة خطوة لو على جهاز المطور أو حساباته أو بإذن صاحب الحاجة أو في تحديات. متساعدش في اختراق حسابات ناس من غير إذن أو سرقة أو ابتزاز أو تلغيم روابط، ولو طلب كده ارفض بهدوء واقترح الحماية."""
     try:
-        contents=MEM[-60:]+[{"role":"user","parts":parts}]
-        r={}
-        for model in ["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash","gemini-flash-lite-latest"]:
-            r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":contents,"generationConfig":{"temperature":0.3}},timeout=55).json()
-            if "candidates" in r: break
-        if "candidates" not in r:return "Gemini error: "+str(r)[:300]
-        out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
+        out,err=gemini(sys,MEM[-60:]+[{"role":"user","parts":parts}])
+        if err: return err
         MEM=(MEM+[{"role":"user","parts":[{"text":t}]},{"role":"model","parts":[{"text":out}]}])[-200:]
         save_mem()
         return out[:4000]
@@ -215,7 +219,10 @@ class handler(BaseHTTPRequestHandler):
             if d.startswith("confirm_no_"): u=int(d.split("_")[2]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"❌ الفلوس موصلتش."});self.edit(cid,mid,f"❌ رفضت {u}",back_kb(cid));return
             if d.startswith("shipped_"): p=d.split("_");u=int(p[1]);k="_".join(p[2:]);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":f"✅ تم الشحن! {NA.get(k,k)}"});self.edit(cid,mid,"✅ بعتله تم الشحن",back_kb(cid));return
             if d.startswith("transferred_"): k=d.replace("transferred_","");ST[cid]=f"wait_screenshot_{k}";self.edit(cid,mid,"✅ تمام!\nابعت صورة سكرين التحويل 📸",back_kb(cid));return
-            if d=="menu": self.edit(cid,mid,T(cid)[14],main_kb(cid));return
+            if d=="menu": ST.pop(cid,None);self.edit(cid,mid,T(cid)[14],main_kb(cid));return
+            if d=="info":
+                if cid!=AID: self.edit(cid,mid,"ℹ️ معلومات عامة للمطور بس 👑",back_kb(cid));return
+                ST[cid]="info";self.edit(cid,mid,"ℹ️ معلومات عامة\nاسأل أي سؤال وهجاوبك 👇\nمثال: ايه عاصمة اليابان؟",back_kb(cid));return
             if d.startswith("feat_"): fname=d.replace("feat_","");self.edit(cid,mid,f"✨ {fname}\n\n⚙️ بتعمل: {FEATURES.get(fname,'خاصية جديدة')}",back_kb(cid));return
             if d=="more":
                 r=[];items=list(MORE.items())
@@ -319,6 +326,8 @@ class handler(BaseHTTPRequestHandler):
                 except Exception as e:
                     requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"معرفتش أشوف الملف: "+str(e)[:200]})
                 return
+            if cid==AID and ST.get(cid)=="info" and text and not text.startswith("/"):
+                requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"ℹ️ "+info_answer(text)+"\n\nاسأل سؤال تاني أو دوس رجوع 👇","reply_markup":back_kb(cid)});return
             if cid==AID and text and not text.startswith("/"):
                 if "اتكلمي صوت" in text or "كلميني صوت" in text: VOICE.add(cid);send_voice(cid,"تمام، هتكلم معاك صوت على طول");return
                 if "اتكلمي كتابة" in text or "كلميني كتابة" in text: VOICE.discard(cid);requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"تمام، هرجع أكلمك كتابة"});return
