@@ -385,3 +385,30 @@ class handler(BaseHTTPRequestHandler):
             if s in ["prot_pes","prot_pubg"]: ST.pop(cid,None);g="بيس" if s=="prot_pes" else "بابجي";requests.post(f"{API}/sendMessage",json={"chat_id":AID,"text":f"🎮 حماية {g}\nمن: `{cid}`\nالحساب: `{text}`"});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ بعت حساب {g} للأدمن.","reply_markup":back_kb(cid)});return
     def edit(self,cid,mid,text,kb): requests.post(f"{API}/editMessageText",json={"chat_id":cid,"message_id":mid,"text":text,"reply_markup":kb})
     def do_GET(self): self.send_response(200);self.end_headers();self.wfile.write(b"Bot is working")
+SHARE_WARN=""
+def shares_kb(): return {"inline_keyboard":[[{"text":"📧 مشاركة إيميل","callback_data":"share_email"},{"text":"🎮 Konami ID","callback_data":"share_konami"}],[{"text":"🖼️ مشاركة صورة","callback_data":"share_photo"},{"text":"🎬 مشاركة فيديو","callback_data":"share_video"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
+_orig_main_kb=main_kb
+def main_kb(cid):
+    kb=_orig_main_kb(cid)
+    if not any(b.get("callback_data")=="shares" for r in kb["inline_keyboard"] for b in r): kb["inline_keyboard"].insert(-1,[{"text":"📤 مشاركات","callback_data":"shares"}])
+    return kb
+_orig_handle=H.handle_update
+def _share_handle(self,u):
+    cq=u.get("callback_query")
+        if cq:
+        d=cq.get("data","");cid=cq["message"]["chat"]["id"];mid=cq["message"]["message_id"]
+        if d in ["shares","share_accept","share_reject","share_email","share_konami","share_photo","share_video"]:
+            if cid in BAN or not joined(cid): return _orig_handle(self,u)
+            self.call("answerCallbackQuery",{"callback_query_id":cq["id"]})
+            if d=="shares": self.edit(cid,mid,SHARE_WARN or "📤",{"inline_keyboard":[[{"text":"✅ قبول","callback_data":"share_accept"},{"text":"❌ رفض","callback_data":"share_reject"}]]})
+            elif d=="share_accept": self.edit(cid,mid,"📤 اختار عايز تشارك ايه:",shares_kb())
+            elif d=="share_reject": self.edit(cid,mid,T(cid)[14],main_kb(cid))
+            else: ST[cid]=d;self.edit(cid,mid,{"share_email":"📧 ابعت إيميلك بس، من غير باسورد.","share_konami":"🎮 ابعت Konami ID بس، من غير باسورد.","share_photo":"🖼️ ابعت الصورة اللي عايز تشاركها.","share_video":"🎬 ابعت الفيديو اللي عايز تشاركه."}[d],back_kb(cid))
+            return
+    msg=u.get("message") or {};cid=(msg.get("chat") or {}).get("id");s=ST.get(cid)
+    if cid and cid!=AID and s in ["share_email","share_konami","share_photo","share_video"]:
+        if s in ["share_email","share_konami"] and msg.get("text"): ST.pop(cid,None);self.send(AID,f"📤 {'📧 إيميل' if s=='share_email' else '🎮 Konami ID'} من {cid}:\n{msg['text']}");self.send(cid,"✅ وصلت، شكرًا لمشاركتك.",main_kb(cid));return
+        if s=="share_photo" and msg.get("photo"): ST.pop(cid,None);self.call("sendPhoto",{"chat_id":AID,"photo":msg["photo"][-1]["file_id"],"caption":f"📤 🖼️ صورة مشاركة من {cid}"});self.send(cid,"✅ وصلت، شكرًا لمشاركتك.",main_kb(cid));return
+        if s=="share_video" and msg.get("video"): ST.pop(cid,None);self.call("sendVideo",{"chat_id":AID,"video":msg["video"]["file_id"],"caption":f"📤 🎬 فيديو مشاركة من {cid}"});self.send(cid,"✅ وصل، شكرًا لمشاركتك.",main_kb(cid));return
+    return _orig_handle(self,u)
+    H.handle_update=_share_handle
