@@ -392,10 +392,10 @@ def main_kb(cid):
     kb=_orig_main_kb(cid)
     if not any(b.get("callback_data")=="shares" for r in kb["inline_keyboard"] for b in r): kb["inline_keyboard"].insert(-1,[{"text":"📤 مشاركات","callback_data":"shares"}])
     return kb
-_orig_handle=H.handle_update
+_orig_handle=H.handle_update;H.handle_update=lambda self,u:_share_handle(self,u);handler=H 
 def _share_handle(self,u):
     cq=u.get("callback_query")
-        if cq:
+    if cq:
         d=cq.get("data","");cid=cq["message"]["chat"]["id"];mid=cq["message"]["message_id"]
         if d in ["shares","share_accept","share_reject","share_email","share_konami","share_photo","share_video"]:
             if cid in BAN or not joined(cid): return _orig_handle(self,u)
@@ -410,5 +410,6 @@ def _share_handle(self,u):
         if s in ["share_email","share_konami"] and msg.get("text"): ST.pop(cid,None);self.send(AID,f"📤 {'📧 إيميل' if s=='share_email' else '🎮 Konami ID'} من {cid}:\n{msg['text']}");self.send(cid,"✅ وصلت، شكرًا لمشاركتك.",main_kb(cid));return
         if s=="share_photo" and msg.get("photo"): ST.pop(cid,None);self.call("sendPhoto",{"chat_id":AID,"photo":msg["photo"][-1]["file_id"],"caption":f"📤 🖼️ صورة مشاركة من {cid}"});self.send(cid,"✅ وصلت، شكرًا لمشاركتك.",main_kb(cid));return
         if s=="share_video" and msg.get("video"): ST.pop(cid,None);self.call("sendVideo",{"chat_id":AID,"video":msg["video"]["file_id"],"caption":f"📤 🎬 فيديو مشاركة من {cid}"});self.send(cid,"✅ وصل، شكرًا لمشاركتك.",main_kb(cid));return
-    return _orig_handle(self,u)
+    return _orig_handle(self,u) 
     H.handle_update=_share_handle
+handler=H
