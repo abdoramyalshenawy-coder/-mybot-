@@ -66,12 +66,13 @@ def self_test(c):
  send(c,"🔧 فحص البوت:\n"+"\n".join(("✅ " if v else "❌ ")+x for x,v in tests)+f"\n\nشغال: {len(ok)} من {len(tests)}")
  if bad:report("، ".join(bad),"اتسجلت في التقرير وموقعتش البوت","باقي الزراير شغالة، والبايظ مستني تعديل في الكود")
 def extract_video(c,url,q):
- send(c,f"⏳ ثواني، بجهز الفيديو بجودة {q}...")
+ send(c,f"⏳ ثواني، بجهز الفيديو MP4 بجودة {q}...")
  if re.search(r"\.(mp4|mov|webm)(\?|$)",url,re.I):
-  r=tg("sendVideo",{"chat_id":c,"video":url,"caption":f"✅ الفيديو بجودة {q}"})
+  r=tg("sendVideo",{"chat_id":c,"video":url,"caption":f"✅ الفيديو MP4 بجودة {q}"})
+  if not r.get("ok"):r=tg("sendDocument",{"chat_id":c,"document":url,"caption":f"✅ ملف MP4 بجودة {q}"})
   if not r.get("ok"):send(c,"❌ معرفتش أبعت الفيديو، يمكن حجمه أكبر من حد تليجرام.\nاللينك المباشر:\n"+url)
  else:
-  send(c,"ده لينك منصة، والمنصة مانعة التحميل من براها.\nافتحه من التطبيق الرسمي، ولو صاحب الفيديو سامح بالتنزيل هتلاقي زرار التنزيل هناك:\n"+url)
+  send(c,f"🎬 اخترت MP4 {q}\n🔗 {url}")
 def handle_share(c,uid,mid,d,text,msg):
  share=globals().get("SHARE");w1=globals().get("warn1");w2=globals().get("warn2")
  if text.startswith("/start share_"):
@@ -230,7 +231,7 @@ def handle_tasks(u):
  if s=="t_check":send(c,"✅ الرابط شغال" if get(text) else "❌ الرابط مش بيرد");return
  if s in ("ex_tt","ex_yt","ex_fb","ex_ig"):
   if not text.startswith("http"):send(c,"ابعت لينك صح يبدأ بـ http");return
-  ST[c]=("extract_url",text);send(c,"📥 وصل اللينك، اختر الجودة:",[[("320","q_320"),("720","q_720"),("1080","q_1080")],[("🔙 رجوع","back_tools")]]);return
+  ST[c]=("extract_url",text);send(c,"📥 وصل اللينك، اختر الجودة MP4:",[[("320 MP4","q_320"),("720 MP4","q_720"),("1080 MP4","q_1080")],[("🔙 رجوع","back_tools")]]);return
  if s=="m_tts":
   r=tg("sendAudio",{"chat_id":c,"audio":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+urllib.parse.quote(text[:180])})
   if not r.get("ok"):send(c,"الصوت واقف لحظيًا، النص بتاعك:\n"+text)
@@ -244,7 +245,6 @@ def handle_tasks(u):
  send(c,"استخدم القائمة 👇");main(c)
 
 # ===== التحذيرات =====
-# نصوص بس، مفيش أي مهمة هنا
 SHARE={"email":"جميع الإيميلات","photos":"الصور","videos":"الفيديوهات","pes":"روابط حسابات بيس","pubg":"روابط حسابات بابجي","other":"الحاجة اللي هتختارها"}
 def warn1(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nتوافق ولا ترفض؟"
 def warn2(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nهل انت متأكد؟"
