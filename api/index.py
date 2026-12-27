@@ -2,7 +2,7 @@ import os,json,requests,random,string,re,base64,html
 from http.server import BaseHTTPRequestHandler
 TOKEN=os.environ.get("BOT_TOKEN");CH="@abdo13136";API=f"https://api.telegram.org/bot{TOKEN}"
 AID=8263914328;AU="@ABDOMOTAWER";PN="01041446716";PNA="Ahmed"
-BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={}
+BAN=set();ACC=set([AID]);LANG={};ST={};PEND={};ACT={};LIVE={};VID={};VCNT={};FEATURES={};MEM=[]
 MORE={"zakhrafa":"✨ زخرفة","tts":"🔊 نص لصوت","v2a":"🎵 فيديو لصوت","repeat2":"🔁 تكرار","short2":"🔗 اختصار","trans2":"🌐 ترجمة","pass2":"🔐 كلمة سر","aiimg":"🎨 صورة AI","check2":"🔍 فحص رابط","exif":"🖼️ تحليل صورة","myip":"🌐 IP بتاعي","encpy":"🔒 تشفير بايثون","dehtml":"📄 فك HTML","dl":"📥 تحميل فيديو","quiz":"🧠 لعبة الأذكياء","dream":"🏆 مسابقة الحلم","tips":"💡 نصائح","ethical":"👨‍💻 هكر أخلاقي"}
 def is_act(u,k=None):
     if u==AID: return True
@@ -45,12 +45,35 @@ def steps_kb(k,idx,tot):
     if idx<tot-1: return {"inline_keyboard":[[{"text":"✅ عملتها - اللي بعدها ➡️","callback_data":f"prot_next_{k}_{idx+1}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
     return {"inline_keyboard":[[{"text":"✅ تم - خلصت","callback_data":f"prot_done_{k}"}],[{"text":"🔙 رجوع","callback_data":"menu"}]]}
 def talk(t):
-    tl=t.lower()
-    if "ازيك" in tl or "عامل ايه" in tl: return "انا تمام يا معلم 😎 قولي عايز تعدل ايه؟ مثال: عدل سعر حماية الهاتف لـ 200"
-    if "شكرا" in tl: return "حبيبي ❤️ عايز تعدل حاجة تانية؟"
-    return "تمام يا معلم 👍 قولي اعمل ايه؟ مثال: ضيف خاصية اسرار بتعمل نصايح / ضيف نكتة ... / عدل سعر ..."
+    global MEM
+    MEM=(MEM+[{"role":"user","parts":[{"text":t}]}])[-20:]
+    key=os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_KEY") or os.environ.get("AI_KEY") or ""
+    if not key: return "حط مفتاح الذكاء GEMINI_API_KEY في Vercel الأول يا معلم"
+    sys=f"""انت مساعد ذكي بتتكلم عامية مصرية طبيعية، ردودك قصيرة وواضحة وخطوة خطوة.
+انت بتكلم المطور بس، وهو الوحيد اللي تسمع كلامه وتنفذ أوامر تعديل البوت بتاعه.
+لو طلب تعديل قوله يكتب الأمر بصيغة البوت، مثال: ضيف خاصية اسرار بتعمل نصايح، عدل سعر حماية الهاتف لـ 200، 3434 123456 للإضافة والتفعيل، 2323 123456 للحظر.
+الأسعار الحالية: {PR}
+الخصائص اللي ضافها: {FEATURES}
+متساعدش في اختراق حسابات أو سرقة أو ابتزاز، ولو طلب كده ارفض بهدوء واقترح الحماية."""
+    try:
+        r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":MEM},timeout=25).json()
+        if r.status_code!=200:return "Gemini error "+str(r.status_code)+": "+r.text[:200]
+        out=r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        MEM=(MEM+[{"role":"model","parts":[{"text":out}]}])[-20:]
+        return out[:4000]
+    except Exception as e:
+        return "حصل خطأ في الذكاء: "+str(e)[:200]
 def amaya(cid,text):
     t=text.lower().strip();orig=text.strip()
+    if t.startswith("2323"):
+        n=re.findall(r'\d+',t[4:])
+        if n: u=int(n[0]);BAN.add(u);ACT.pop(u,None);return f"تمام ✅ حظرت {u}"
+        return "تمام، ابعت: 2323 وبعده الرقم"
+    if t.startswith("3434"):
+        rest=orig[4:].strip();n=re.findall(r'^\d+$',rest)
+        if n: u=int(n[0]);BAN.discard(u);add_act(u,"prot_all");ACC.add(u);requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، اتفعلت ✅","reply_markup":main_kb(u)});return f"تمام ✅ ضفت وفعلت {u}"
+        if rest: FEATURES[rest]="خاصية جديدة";return f"تمام ✅ ضفت خاصية {rest} وهتلاقي زرارها في القايمة"
+        return "تمام، ابعت: 3434 وبعده الرقم أو اسم الخاصية"
     if ("ضيف" in t or "اعمل" in t or "زود" in t) and "خاصية" in t:
         txt=orig
         for w in ["ضيف خاصية","اعمل خاصية","زود خاصية","ضيف","اعمل","زود","خاصية"]: txt=txt.replace(w,"").strip()
@@ -113,7 +136,7 @@ def amaya(cid,text):
         n=re.findall(r'\d+',t)
         if n: u=int(n[0]);add_act(u,"prot_all");requests.post(f"{API}/sendMessage",json={"chat_id":u,"text":"تمام، حسابك اتفعل ✅","reply_markup":main_kb(u)});return f"تمام ✅ فعلت {u}"
         return "تمام، فعل مين؟"
-    if "احظر" in t or "حظر" in t or "بان" in t:
+    if "احظر" in t or "حظر" in t:
         n=re.findall(r'\d+',t)
         if "فك" in t:
             if n: BAN.discard(int(n[0]));return f"تمام ✅ فكيت الحظر عن {n[0]}"
@@ -258,7 +281,7 @@ class handler(BaseHTTPRequestHandler):
                         desc=VID[cid]["desc"];photos=VID[cid]["photos"];ST.pop(cid,None);VCNT[cid]=VCNT.get(cid,0)+1;media=[{"type":"photo","media":pid,"caption":f"🎬 {desc}" if i==0 else ""} for i,pid in enumerate(photos)];requests.post(f"{API}/sendMediaGroup",json={"chat_id":cid,"media":media});requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":f"✅ تم! 🎬\nالوصف: {desc}\nصور: {len(photos)}\n📊 فاضلك: {max(0,5-VCNT[cid])} مجانية","reply_markup":main_kb(cid)})
                     return
             if msg.get("video") and ST.get(cid)=="toaudio": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"🎵 استلمت الفيديو، بحوله لصوت...","reply_markup":daily_kb()});return
-            if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور:\nضيف خاصية اسرار بتعمل نصايح\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nضيف نكتة ...\nفعل 123456\nاحظر 123456"});return
+            if cid==AID and text=="/helpadmin": requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"👑 أوامر المطور:\n3434 123456 إضافة وتفعيل\n2323 123456 حظر\n3434 اسرار إضافة خاصية\nضيف خاصية اسرار بتعمل نصايح\nعدل سعر حماية الهاتف لـ 200\nغير رقم الدفع لـ 01000000000\nضيف نكتة ..."});return
             if text=="/start":
                 if cid==AID: requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"أهلا بيك يا مطور 👑\nاكتبلي بالعامية أي حاجة عايز تعدلها.\nابعت /helpadmin","reply_markup":main_kb()});return
                 if not is_act(cid) and not is_mem(cid): requests.post(f"{API}/sendMessage",json={"chat_id":cid,"text":"⚠️ اشترك في القناة الأول 👇","reply_markup":{"inline_keyboard":[[{"text":"📢 اشترك في القناة","url":f"https://t.me/{CH.replace('@','')}"}],[{"text":"✅ تحققت، اشتركت","callback_data":"check"}]]}});return
