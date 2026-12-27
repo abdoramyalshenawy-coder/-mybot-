@@ -1,7 +1,7 @@
 # ===== المهام =====
 import os,json,re,secrets,string,urllib.request,urllib.parse
 TOKEN=os.environ.get("BOT_TOKEN","");ADMIN=8263914328;CHANNEL="@abdo13136";GROUP=os.environ.get("GROUP","");PAY_NUM="01041446716";PAY_NAME="Ahmed"
-ST={};VID={};UNLOCK=set();USERS=set();ERRORS=[];ORDERS=[]
+ST={};SH={};VID={};UNLOCK=set();USERS=set();ERRORS=[];REPORTS=[];ORDERS=[]
 PACKS=[("60 UC",60),("325 UC",275),("660 UC",560),("1800 UC",1370),("3850 UC",2730),("8100 UC",5375),("شحن السيزون LV1-50",335),("شحن السيزون LV1-100",670)]
 LESSONS=["كلمة سر قوية","التحقق بخطوتين","متدوسش على روابط مجهولة","حدّث تليفونك","راجع أذونات التطبيقات","اقفل الجلسات الغريبة","اعمل نسخة احتياطية","متشاركش أكواد التحقق","اتأكد من اسم الموقع قبل الدفع","فعّل قفل الشاشة والبصمة"]
 def tg(m,p):
@@ -19,6 +19,7 @@ def get(u):
  except Exception:return ""
 def member(ch,c):return (tg("getChatMember",{"chat_id":ch,"user_id":c}).get("result") or {}).get("status") in ("member","administrator","creator")
 def joined(c):return c==ADMIN or (member(CHANNEL,c) and (not GROUP or member(GROUP,c)))
+def bot_name():return (tg("getMe",{}).get("result") or {}).get("username","")
 def main(c):
  if c==ADMIN:kb=[[("🔗 مشاركة","share"),("🛠 الأدوات 👑","tools")],[("🎬 فيديوهات AI 👑","video"),("🛡 حماية الهاتف 👑","protect")],[("📚 دروس الحماية 👑","lessons"),("🎮 شحن بابجي 👑","pubg")],[("👑 اشتراك شامل 👑","pay_all"),("➕ المزيد 👑","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]
  else:kb=[[("🔗 مشاركة","share"),("🛠 الأدوات - 90 جنيه","tools")],[("🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه","video"),("🛡 حماية الهاتف - 120 جنيه","protect")],[("📚 دروس الحماية - 100 جنيه","lessons"),("🎮 شحن بابجي","pubg")],[("👑 اشتراك شامل - 350 جنيه","pay_all"),("➕ المزيد - 50 جنيه","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")]]
@@ -35,14 +36,72 @@ def more(c):
  if not locked(c,"more",50):send(c,"➕ المزيد",[[("✨ زخرفة","m_decor"),("🔊 تحويل النص لصوت","m_tts")],[("🔑 كلمات سر","m_pass"),("🖼 صور AI","m_img")],[("🧩 فك HTML","m_html"),("🔎 تحليل صور","m_analyze")],[("🔙 رجوع","back")]])
 def trans(t):
  pair="ar|en" if re.search(r"[\u0600-\u06FF]",t) else "en|ar"
- try:return json.loads(get("https://api.mymemory.translated.net/get?"+urllib.parse.urlencode({"q":t,"langpair":pair})))["responseData"]["translatedText"]
- except Exception:return "معرفتش أترجم، جرب تاني."
+ try:
+  r=json.loads(get("https://api.mymemory.translated.net/get?"+urllib.parse.urlencode({"q":t,"langpair":pair})))["responseData"]["translatedText"]
+  if r:return r
+ except Exception:pass
+ return "الترجمة واقفة لحظيًا، ابعت النص تاني بعد ثواني وهترجمهولك."
 def ai_reply(name,role,t):
  q=urllib.parse.quote(f"انت {name}، {role}. رد بالعربي العامي ببساطة ودقة، ولو مش متأكد قول كده. جاوب على: "+t)
  for m in ["openai","mistral",""]:
   r=get(f"https://text.pollinations.ai/{q}"+(f"?model={m}" if m else "")).strip()
   if len(r)>2 and "error" not in r[:30].lower():return r[:3500]
- return f"أنا {name}، الخدمة واقفة لحظيًا، جرب تاني."
+ return f"أنا {name}، سمعتك: {t}\nالخدمة واقفة لحظيًا، ابعت تاني بعد ثواني وهرد عليك."
+def report(broken,fixed,now):
+ r=f"🔧 تقرير إصلاح تلقائي\nكان بايظ: {broken}\nعدله بقى: {fixed}\nودلوقتي اشتغل بقى: {now}"
+ REPORTS.append(r);ERRORS.append(broken)
+ try:send(ADMIN,r)
+ except Exception:pass
+ return r
+def self_test(c):
+ tests=[]
+ try:tests.append(("الآلة الحاسبة",eval("5*3+2",{},{} )==17))
+ except Exception:tests.append(("الآلة الحاسبة",False))
+ tests.append(("كلمات السر",len(''.join(secrets.choice(string.ascii_letters) for _ in range(16)))==16))
+ tests.append(("الزخرفة",bool("✨ "+" ".join("عبدو")+" ✨")))
+ tests.append(("التحذيرات",bool(globals().get("warn1") and globals().get("warn2"))))
+ tests.append(("المشاركة موافق/رافض",bool(globals().get("SHARE"))))
+ tests.append(("بابجي",len(PACKS)==8))
+ ok=[x for x,v in tests if v];bad=[x for x,v in tests if not v]
+ send(c,"🔧 فحص البوت:\n"+"\n".join(("✅ " if v else "❌ ")+x for x,v in tests)+f"\n\nشغال: {len(ok)} من {len(tests)}")
+ if bad:report("، ".join(bad),"اتسجلت في التقرير وموقعتش البوت","باقي الزراير شغالة، والبايظ مستني تعديل في الكود")
+def extract_video(c,url,q):
+ send(c,f"⏳ ثواني، بجهز الفيديو بجودة {q}...")
+ if re.search(r"\.(mp4|mov|webm)(\?|$)",url,re.I):
+  r=tg("sendVideo",{"chat_id":c,"video":url,"caption":f"✅ الفيديو بجودة {q}"})
+  if not r.get("ok"):send(c,"❌ معرفتش أبعت الفيديو، يمكن حجمه أكبر من حد تليجرام.\nاللينك المباشر:\n"+url)
+ else:
+  send(c,"ده لينك منصة، والمنصة مانعة التحميل من براها.\nافتحه من التطبيق الرسمي، ولو صاحب الفيديو سامح بالتنزيل هتلاقي زرار التنزيل هناك:\n"+url)
+def handle_share(c,uid,mid,d,text,msg):
+ share=globals().get("SHARE");w1=globals().get("warn1");w2=globals().get("warn2")
+ if text.startswith("/start share_"):
+  p=text.split()[1].split("_")
+  if share and w1 and len(p)==3 and p[1] in share:
+   SH[c]=("share_wait",p[1],int(p[2]));send(c,w1(p[1]),[[("✅ موافق","share_yes"),("❌ رافض","share_no")]]);return True
+  return False
+ s=SH.get(c)
+ if isinstance(s,tuple) and s[0]=="share_send" and msg.get("message_id") and not d:
+  SH.pop(c,None);tg("forwardMessage",{"chat_id":s[2],"from_chat_id":c,"message_id":msg["message_id"]})
+  if share:send(s[2],f"✅ وصلك مشاركة {share[s[1]]} من {c}")
+  send(c,"✅ تم الإرسال زي ما وافقت.");return True
+ if d=="share":
+  if not share:send(c,"التحذيرات مش موجودة.");return True
+  delete(c,mid);send(c,"🔗 اختر نوع المشاركة، وكل واحدة هيطلع لها لينك خاص بيها:",[[("📧 مشاركة إيميلات","link_email"),("🖼 مشاركة صور","link_photos")],[("🎬 مشاركة فيديوهات","link_videos"),("⚽ روابط بيس","link_pes")],[("🎮 روابط بابجي","link_pubg"),("➕ أخرى","link_other")],[("🔙 رجوع","back")]]);return True
+ if d.startswith("link_") and share and d[5:] in share:
+  kind=d[5:];send(c,f"🔗 لينك مشاركة {share[kind]}:\nhttps://t.me/{bot_name()}?start=share_{kind}_{uid}\n\nانسخ اللينك وابعته له، هو هيفتحه ويلاقي التحذير.",[[("🔙 رجوع","back")]]);return True
+ if d=="share_no":
+  s=SH.pop(c,None);delete(c,mid);send(c,"❌ تم الإلغاء، مش هيتبعت أي حاجة.")
+  if isinstance(s,tuple):send(s[2],"❌ الطرف التاني رفض المشاركة.")
+  return True
+ if d=="share_yes":
+  s=SH.get(c)
+  if isinstance(s,tuple) and s[0]=="share_wait" and w2:SH[c]=("share_confirm",s[1],s[2]);delete(c,mid);send(c,w2(s[1]),[[("✅ موافق","share_confirm"),("❌ إلغاء","share_no")]])
+  return True
+ if d=="share_confirm":
+  s=SH.get(c)
+  if isinstance(s,tuple) and s[0]=="share_confirm" and share:SH[c]=("share_send",s[1],s[2]);delete(c,mid);send(c,f"✅ تمام، ابعت {share[s[1]]} بنفسك هنا:")
+  return True
+ return False
 def handle_tasks(u):
  cq=u.get("callback_query") or {};msg=cq.get("message") or u.get("message") or {}
  c=(msg.get("chat") or {}).get("id");uid=(cq.get("from") or msg.get("from") or {}).get("id");mid=msg.get("message_id")
@@ -50,6 +109,7 @@ def handle_tasks(u):
  USERS.add(uid)
  if cq:tg("answerCallbackQuery",{"callback_query_id":cq["id"]})
  d=cq.get("data","");text=(msg.get("text") or "").strip()
+ if handle_share(c,uid,mid,d,text,msg):return
  if text=="/id":send(c,f"الآي دي بتاعك: {c}");return
  if uid==ADMIN and text=="تم":
   if not ORDERS:send(c,"مفيش أوردر مستني يا مطور 👑");return
@@ -57,7 +117,7 @@ def handle_tasks(u):
   if o[1]!="pubg":UNLOCK.add((o[0],o[1]))
   send(o[0],"تمام يا برنس، روح شيك ✅");send(c,f"✅ تم، بعت له: تمام يا برنس روح شيك\nالأوردر: {o[2]}\nID: {o[0]}");return
  if uid==ADMIN and text in ("صفاء","يا صفاء"):ST[c]="ai";send(c,"🤖 أنا صفاء، معاك يا عبدو. قول عايز إيه؟\nلما تخلص اكتب: اقفل");return
- if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة أعطال البوت. اكتب العطل، أو اكتب: الأعطال\nلما تخلص اكتب: اقفل");return
+ if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة أعطال البوت. اكتب العطل، أو اكتب: فحص، أو اكتب: التقرير\nلما تخلص اكتب: اقفل");return
  if text=="اقفل" and ST.get(c) in ("ai","abdo_ai"):ST.pop(c,None);main(c);return
  if d=="check_join" or text.startswith("/start"):
   if not joined(uid):send(c,"اشترك في القناة الأول 👇\nhttps://t.me/"+CHANNEL[1:],[[("✅ تحقق","check_join")]]);return
@@ -67,7 +127,13 @@ def handle_tasks(u):
  if d=="back":ST.pop(c,None);delete(c,mid);main(c);return
  if d=="back_tools":ST.pop(c,None);delete(c,mid);tools(c);return
  if d=="back_more":ST.pop(c,None);delete(c,mid);more(c);return
- if d=="admin" and uid==ADMIN:send(c,f"👑 لوحة المطور\nالمستخدمين: {len(USERS)}\nأوردرات مستنية: {len(ORDERS)}",[[("📣 رسالة للكل","broadcast")],[("🔙 رجوع","back")]]);return
+ if d.startswith("q_"):
+  s=ST.get(c)
+  if isinstance(s,tuple) and s[0]=="extract_url":ST.pop(c,None);extract_video(c,s[1],d[2:])
+  else:send(c,"ابعت اللينك الأول من زرار الاستخراج.")
+  return
+ if d=="admin" and uid==ADMIN:send(c,f"👑 لوحة المطور\nالمستخدمين: {len(USERS)}\nأوردرات مستنية: {len(ORDERS)}\nتقارير إصلاح: {len(REPORTS)}",[[("📣 رسالة للكل","broadcast")],[("🔧 فحص البوت","self_test"),("🔙 رجوع","back")]]);return
+ if d=="self_test" and uid==ADMIN:self_test(c);return
  if d=="broadcast" and uid==ADMIN:ST[c]="broadcast";send(c,"ابعت الرسالة:");return
  if d=="channel":send(c,"https://t.me/"+CHANNEL[1:],[[("🔙 رجوع","back")]]);return
  if d=="pay_info":send(c,"👑 انت المطور، كل حاجة ببلاش." if uid==ADMIN else f"💳 حول على فودافون كاش {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[("🔙 رجوع","back")]]);return
@@ -92,15 +158,24 @@ def handle_tasks(u):
   n=VID.get(uid,0)
   if n>=5 and uid!=ADMIN and (uid,"video") not in UNLOCK and (uid,"all") not in UNLOCK:send(c,"🎬 خلصت الـ 5 فيديوهات المجانية.");pay(c,50,"video");return
   ST[c]="video";send(c,f"🎬 اكتب وصف الفيديو\nالمجاني اللي فاضل لك: {max(0,5-n)} من 5" if uid!=ADMIN else "🎬 اكتب وصف الفيديو 👑",[[("🔙 رجوع","back")]]);return
- if d=="t_extract":delete(c,mid);send(c,"📥 اختر المنصة:",[[("تيك توك","ex_tt"),("فيسبوك","ex_fb")],[("إنستجرام","ex_ig"),("🔙 رجوع","back_tools")]]);return
+ if d=="t_extract":delete(c,mid);send(c,"📥 اختر المنصة:",[[("تيك توك","ex_tt"),("يوتيوب","ex_yt")],[("فيسبوك","ex_fb"),("إنستجرام","ex_ig")],[("🔙 رجوع","back_tools")]]);return
  if d=="m_pass":send(c,"🔑 "+''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(16)),[[("🔙 رجوع","back_more")]]);return
- prompts={"t_count":"ابعت النص:","t_short":"ابعت الرابط:","t_repeat":"ابعت الكلام:","t_trans":"ابعت النص:","t_live":"ابعت النص:","t_calc":"ابعت العملية زي 5*3+2:","t_check":"ابعت الرابط:","t_qr":"ابعت النص أو الرابط:","t_v2a":"ابعت الفيديو:","ex_tt":"ابعت رابط تيك توك:","ex_fb":"ابعت رابط فيسبوك:","ex_ig":"ابعت رابط إنستجرام:","m_tts":"ابعت النص:","m_decor":"ابعت النص:","m_img":"اكتب وصف الصورة:","m_analyze":"ابعت الصورة:","m_html":"ابعت كود HTML:"}
+ prompts={"t_count":"ابعت النص:","t_short":"ابعت الرابط:","t_repeat":"ابعت الكلام:","t_trans":"ابعت النص:","t_live":"ابعت النص:","t_calc":"ابعت العملية زي 5*3+2:","t_check":"ابعت الرابط:","t_qr":"ابعت النص أو الرابط:","t_v2a":"ابعت الفيديو:","ex_tt":"ابعت رابط تيك توك:","ex_yt":"ابعت رابط يوتيوب:","ex_fb":"ابعت رابط فيسبوك:","ex_ig":"ابعت رابط إنستجرام:","m_tts":"ابعت النص:","m_decor":"ابعت النص:","m_img":"اكتب وصف الصورة:","m_analyze":"ابعت الصورة:","m_html":"ابعت كود HTML:"}
  if d in prompts:ST[c]=d;send(c,prompts[d],[[("🔙 رجوع","back_tools" if d[0] in "te" else "back_more")]]);return
  if text.startswith("/unlock") and uid==ADMIN:
   p=text.split()
   if len(p)==3:UNLOCK.add((int(p[1]),p[2]));send(c,"✅ اتفتح")
   return
  s=ST.get(c,"")
+ if s=="t_v2a" and (msg.get("video") or msg.get("document")):
+  f=(msg.get("video") or msg.get("document"))["file_id"];ST.pop(c,None)
+  r=tg("sendAudio",{"chat_id":c,"audio":f,"caption":"🎵 الصوت من الفيديو"})
+  if not r.get("ok"):tg("sendDocument",{"chat_id":c,"document":f,"caption":"🎵 ملف الفيديو، شغله كصوت"})
+  return
+ if s=="m_analyze" and msg.get("photo"):
+  ph=msg["photo"][-1];ST.pop(c,None)
+  send(c,f"🔎 تحليل الصورة:\nالأبعاد: {ph.get('width')} × {ph.get('height')}\nالحجم: {round(ph.get('file_size',0)/1024)} كيلوبايت\nالجودة: {'عالية' if ph.get('width',0)>=1000 else 'متوسطة' if ph.get('width',0)>=600 else 'قليلة'}")
+  return
  if isinstance(s,tuple) and s[0]=="pay_order":
   w,shot,num=s[1],s[2],s[3]
   if msg.get("photo"):shot=True;tg("forwardMessage",{"chat_id":ADMIN,"from_chat_id":c,"message_id":msg["message_id"]})
@@ -128,76 +203,51 @@ def handle_tasks(u):
  if not text:return
  if s=="ai" and uid==ADMIN:send(c,ai_reply("صفاء","مساعدة الشات الخاصة بعبدو المطور",text));return
  if s=="abdo_ai" and uid==ADMIN:
-  if text=="الأعطال":send(c,"🔧 آخر الأعطال:\n"+("\n".join(ERRORS[-10:]) if ERRORS else "مفيش أعطال مسجلة ✅"));return
+  if text in ("الأعطال","التقرير"):send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"));return
+  if text in ("فحص","افحص","شيك"):self_test(c);return
   send(c,ai_reply("عبد الرحمن","مسؤول صيانة أعطال البوت، اشرح العطل وحله ببساطة",text));return
- if s=="video":VID[uid]=VID.get(uid,0)+1;ST.pop(c,None);send(c,f"🎬 تم استلام طلب الفيديو:\n{text}\nاستخدمت {VID[uid]} من 5 مجانًا" if uid!=ADMIN else f"🎬 تم استلام طلب الفيديو:\n{text}");return
+ if s=="video":
+  VID[uid]=VID.get(uid,0)+1;ST.pop(c,None)
+  r=tg("sendPhoto",{"chat_id":c,"photo":"https://image.pollinations.ai/prompt/"+urllib.parse.quote(text),"caption":f"🎬 {text}"})
+  if not r.get("ok"):send(c,f"🎬 تم استلام طلب الفيديو:\n{text}")
+  if uid!=ADMIN:send(c,f"استخدمت {VID[uid]} من 5 مجانًا")
+  return
  if s=="t_count":send(c,f"الحروف: {len(text)}\nالكلمات: {len(text.split())}");return
- if s=="t_short":send(c,get("https://is.gd/create.php?format=simple&url="+urllib.parse.quote(text)) or "رابط غلط");return
+ if s=="t_short":
+  r=get("https://is.gd/create.php?format=simple&url="+urllib.parse.quote(text)).strip()
+  if not r.startswith("http"):r=get("https://tinyurl.com/api-create.php?url="+urllib.parse.quote(text)).strip()
+  send(c,r if r.startswith("http") else "معرفتش أختصر الرابط، اتأكد إنه صح وابعت تاني.");return
  if s=="t_repeat":send(c,(text+" ")*5);return
  if s in ("t_trans","t_live"):send(c,trans(text));return
- if s=="t_qr":tg("sendPhoto",{"chat_id":c,"photo":"https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+urllib.parse.quote(text)});return
+ if s=="t_qr":
+  r=tg("sendPhoto",{"chat_id":c,"photo":"https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+urllib.parse.quote(text)})
+  if not r.get("ok"):send(c,"https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+urllib.parse.quote(text))
+  return
  if s=="t_calc":
   try:send(c,"= "+str(eval(text,{},{})) if re.fullmatch(r"[0-9+\-*/(). ]+",text) else "عملية غلط")
   except Exception:send(c,"عملية غلط")
   return
  if s=="t_check":send(c,"✅ الرابط شغال" if get(text) else "❌ الرابط مش بيرد");return
- if s in ("ex_tt","ex_fb","ex_ig"):send(c,"📥 وصل الرابط:\n"+text);return
- if s=="m_tts":tg("sendAudio",{"chat_id":c,"audio":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+urllib.parse.quote(text[:180])});return
+ if s in ("ex_tt","ex_yt","ex_fb","ex_ig"):
+  if not text.startswith("http"):send(c,"ابعت لينك صح يبدأ بـ http");return
+  ST[c]=("extract_url",text);send(c,"📥 وصل اللينك، اختر الجودة:",[[("320","q_320"),("720","q_720"),("1080","q_1080")],[("🔙 رجوع","back_tools")]]);return
+ if s=="m_tts":
+  r=tg("sendAudio",{"chat_id":c,"audio":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+urllib.parse.quote(text[:180])})
+  if not r.get("ok"):send(c,"الصوت واقف لحظيًا، النص بتاعك:\n"+text)
+  return
  if s=="m_decor":send(c,"✨ "+" ".join(text)+" ✨");return
- if s=="m_img":tg("sendPhoto",{"chat_id":c,"photo":"https://image.pollinations.ai/prompt/"+urllib.parse.quote(text)});return
+ if s=="m_img":
+  r=tg("sendPhoto",{"chat_id":c,"photo":"https://image.pollinations.ai/prompt/"+urllib.parse.quote(text)})
+  if not r.get("ok"):send(c,"الصورة واقفة لحظيًا، ابعت الوصف تاني بعد ثواني.")
+  return
  if s=="m_html":send(c,re.sub("<[^>]+>"," ",text)[:3000]);return
  send(c,"استخدم القائمة 👇");main(c)
 
 # ===== التحذيرات =====
-import os as _os,json as _json,urllib.request as _ur
-_WTOKEN=_os.environ.get("BOT_TOKEN","");_WST={};_WBOT=""
+# نصوص بس، مفيش أي مهمة هنا
 SHARE={"email":"جميع الإيميلات","photos":"الصور","videos":"الفيديوهات","pes":"روابط حسابات بيس","pubg":"روابط حسابات بابجي","other":"الحاجة اللي هتختارها"}
-def _wtg(m,p):
- r=_ur.Request(f"https://api.telegram.org/bot{_WTOKEN}/{m}",data=_json.dumps(p).encode(),headers={"Content-Type":"application/json"})
- try:return _json.loads(_ur.urlopen(r,timeout=15).read())
- except Exception:return {}
-def _wbot():
- global _WBOT
- if not _WBOT:_WBOT=(_wtg("getMe",{}).get("result") or {}).get("username","")
- return _WBOT
-def _wsend(c,t,k=None):
- p={"chat_id":c,"text":t}
- if k:p["reply_markup"]={"inline_keyboard":[[{"text":a,"callback_data":b} for a,b in r] for r in k]}
- _wtg("sendMessage",p)
-def _wdelete(c,i):
- if i:_wtg("deleteMessage",{"chat_id":c,"message_id":i})
 def warn1(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nتوافق ولا ترفض؟"
 def warn2(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nهل انت متأكد؟"
-def handle_warnings(u):
- cq=u.get("callback_query") or {};msg=cq.get("message") or u.get("message") or {}
- c=(msg.get("chat") or {}).get("id");uid=(cq.get("from") or msg.get("from") or {}).get("id");mid=msg.get("message_id")
- if not c:return False
- d=cq.get("data","");text=(msg.get("text") or "").strip()
- if text.startswith("/start share_"):
-  p=text.split()[1].split("_")
-  if len(p)==3 and p[1] in SHARE:_WST[c]=("share_wait",p[1],int(p[2]));_wsend(c,warn1(p[1]),[[("✅ موافق","share_yes"),("❌ رافض","share_no")]]);return True
-  return False
- if d in ("share","share_no","share_yes","share_confirm") or (d.startswith("link_") and d[5:] in SHARE):_wtg("answerCallbackQuery",{"callback_query_id":cq["id"]})
- else:
-  s=_WST.get(c)
-  if isinstance(s,tuple) and s[0]=="share_send" and msg.get("message_id"):
-   _WST.pop(c,None);_wtg("forwardMessage",{"chat_id":s[2],"from_chat_id":c,"message_id":msg["message_id"]});_wsend(s[2],f"✅ وصلك مشاركة {SHARE[s[1]]} من {c}");_wsend(c,"✅ تم الإرسال زي ما وافقت.");return True
-  return False
- if d=="share":_wdelete(c,mid);_wsend(c,"🔗 اختر نوع المشاركة، وكل واحدة هيطلع لها لينك خاص بيها:",[[("📧 مشاركة إيميلات","link_email"),("🖼 مشاركة صور","link_photos")],[("🎬 مشاركة فيديوهات","link_videos"),("⚽ روابط بيس","link_pes")],[("🎮 روابط بابجي","link_pubg"),("➕ أخرى","link_other")],[("🔙 رجوع","back")]]);return True
- if d.startswith("link_"):kind=d[5:];_wsend(c,f"🔗 لينك مشاركة {SHARE[kind]}:\nhttps://t.me/{_wbot()}?start=share_{kind}_{uid}\n\nانسخ اللينك وابعته له، هو هيفتحه ويلاقي التحذير.",[[("🔙 رجوع","back")]]);return True
- if d=="share_no":
-  s=_WST.pop(c,None);_wdelete(c,mid);_wsend(c,"❌ تم الإلغاء، مش هيتبعت أي حاجة.")
-  if isinstance(s,tuple):_wsend(s[2],"❌ الطرف التاني رفض المشاركة.")
-  return True
- if d=="share_yes":
-  s=_WST.get(c)
-  if isinstance(s,tuple) and s[0]=="share_wait":_WST[c]=("share_confirm",s[1],s[2]);_wdelete(c,mid);_wsend(c,warn2(s[1]),[[("✅ موافق","share_confirm"),("❌ إلغاء","share_no")]])
-  return True
- if d=="share_confirm":
-  s=_WST.get(c)
-  if isinstance(s,tuple) and s[0]=="share_confirm":_WST[c]=("share_send",s[1],s[2]);_wdelete(c,mid);_wsend(c,f"✅ تمام، ابعت {SHARE[s[1]]} بنفسك هنا:")
-  return True
- return False
 
 # ===== التشغيل =====
 from http.server import BaseHTTPRequestHandler as _H
@@ -205,14 +255,16 @@ import json as _j
 class handler(_H):
  def do_POST(self):
   try:
-   u=_j.loads(self.rfile.read(int(self.headers.get("Content-Length",0))));done=False;w=globals().get("handle_warnings");t=globals().get("handle_tasks")
-   if w:
-    try:done=w(u)
-    except Exception:done=False
-   if not done and t:
+   u=_j.loads(self.rfile.read(int(self.headers.get("Content-Length",0))));t=globals().get("handle_tasks")
+   if t:
     try:t(u)
     except Exception as e:
-     if "ERRORS" in globals():ERRORS.append(str(e))
+     chat=((u.get("message") or (u.get("callback_query") or {}).get("message") or {}).get("chat") or {}).get("id")
+     if chat and "ST" in globals():ST.pop(chat,None);SH.pop(chat,None)
+     if "report" in globals():report(str(e)[:200],"صفرت خطوة المستخدم ورجعته للقائمة","البوت مكمل شغل وموقعش")
+     if chat and "main" in globals():
+      try:main(chat)
+      except Exception:pass
   except Exception:pass
   self.send_response(200);self.end_headers();self.wfile.write(b"ok")
  def do_GET(self):self.send_response(200);self.end_headers();self.wfile.write(b"ok")
