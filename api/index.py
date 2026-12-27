@@ -76,10 +76,10 @@ def talk(t,media=None,mime=None):
     try:
         contents=MEM[-60:]+[{"role":"user","parts":parts}]
         r={}
-        for model in ["gemini-3.5-flash","gemini-2.5-flash","gemini-2.5-flash-lite"]:
+        for model in ["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash","gemini-flash-lite-latest"]:
             r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",json={"system_instruction":{"parts":[{"text":sys}]},"contents":contents,"generationConfig":{"temperature":0.3}},timeout=55).json()
             if "candidates" in r: break
-        if "candidates" not in r:return "الذكاء مضغوط دلوقتي، جرب تاني بعد دقيقة"
+        if "candidates" not in r:return "Gemini error: "+str(r)[:300]
         out=r["candidates"][0]["content"]["parts"][0]["text"].strip()
         MEM=(MEM+[{"role":"user","parts":[{"text":t}]},{"role":"model","parts":[{"text":out}]}])[-200:]
         save_mem()
