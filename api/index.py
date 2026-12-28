@@ -1,39 +1,54 @@
 # ===== المهام =====
 import os,json,re,secrets,string,urllib.request,urllib.parse
 TOKEN=os.environ.get("BOT_TOKEN","");ADMIN=8263914328;CHANNEL="@abdo13136";GROUP=os.environ.get("GROUP","");PAY_NUM="01041446716";PAY_NAME="Ahmed"
-ST={};SH={};VID={};UNLOCK=set();USERS=set();FRIENDS=set();USERNAMES={};BANNED=set();ERRORS=[];REPORTS=[];ORDERS=[]
+ST={};SH={};VID={};UNLOCK=set();USERS=set();FRIENDS=set();USERNAMES={};BANNED=set();ERRORS=[];REPORTS=[];ORDERS=[];BOT_USERNAME=""
 PACKS=[("60 UC",60),("325 UC",275),("660 UC",560),("1800 UC",1370),("3850 UC",2730),("8100 UC",5375),("شحن السيزون LV1-50",335),("شحن السيزون LV1-100",670)]
 LESSONS=["كلمة سر قوية","التحقق بخطوتين","متدوسش على روابط مجهولة","حدّث تليفونك","راجع أذونات التطبيقات","اقفل الجلسات الغريبة","اعمل نسخة احتياطية","متشاركش أكواد التحقق","اتأكد من اسم الموقع قبل الدفع","فعّل قفل الشاشة والبصمة"]
 def tg(m,p):
  r=urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{m}",data=json.dumps(p).encode(),headers={"Content-Type":"application/json"})
- try:return json.loads(urllib.request.urlopen(r,timeout=15).read())
+ try:return json.loads(urllib.request.urlopen(r,timeout=10).read())
  except Exception:return {}
 def send(c,t,k=None):
  p={"chat_id":c,"text":t}
  if k:p["reply_markup"]={"inline_keyboard":[[{"text":a,"callback_data":b} for a,b in r] for r in k]}
  tg("sendMessage",p)
+def edit(c,mid,t,k=None):
+ if not mid:send(c,t,k);return
+ p={"chat_id":c,"message_id":mid,"text":t}
+ if k:p["reply_markup"]={"inline_keyboard":[[{"text":a,"callback_data":b} for a,b in r] for r in k]}
+ r=tg("editMessageText",p)
+ if not r.get("ok"):delete(c,mid);send(c,t,k)
 def delete(c,i):
  if i:tg("deleteMessage",{"chat_id":c,"message_id":i})
 def get(u):
- try:return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=20).read().decode("utf-8","ignore")
+ try:return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=15).read().decode("utf-8","ignore")
  except Exception:return ""
 def member(ch,c):return (tg("getChatMember",{"chat_id":ch,"user_id":c}).get("result") or {}).get("status") in ("member","administrator","creator")
 def joined(c):return c==ADMIN or (member(CHANNEL,c) and (not GROUP or member(GROUP,c)))
-def bot_name():return (tg("getMe",{}).get("result") or {}).get("username","")
-def main(c):
+def bot_name():
+ global BOT_USERNAME
+ if BOT_USERNAME:return BOT_USERNAME
+ BOT_USERNAME=(tg("getMe",{}).get("result") or {}).get("username","")
+ return BOT_USERNAME
+def main(c,mid=None):
  if c==ADMIN:kb=[[("🔗 مشاركة 👑","share"),("🛠 الأدوات 👑","tools")],[("🎬 فيديوهات AI 👑","video"),("🛡 حماية الهاتف 👑","protect")],[("📚 دروس الحماية 👑","lessons"),("🎮 شحن بابجي 👑","pubg")],[("👑 اشتراك شامل 👑","pay_all"),("➕ المزيد 👑","more")],[("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]
  else:kb=[[("🔗 مشاركة 🔒 150 جنيه","share"),("🛠 الأدوات - 90 جنيه","tools")],[("🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه","video"),("🛡 حماية الهاتف - 120 جنيه","protect")],[("📚 دروس الحماية - 100 جنيه","lessons"),("🎮 شحن بابجي","pubg")],[("👑 اشتراك شامل - 350 جنيه","pay_all"),("➕ المزيد - 50 جنيه","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")]]
- send(c,"القائمة الرئيسية 👇",kb)
+ if mid:edit(c,mid,"القائمة الرئيسية 👇",kb)
+ else:send(c,"القائمة الرئيسية 👇",kb)
 def pay(c,price,w):
  if c==ADMIN:UNLOCK.add((c,w));send(c,"👑 ببلاش للمطور، اتفتحت ✅");main(c);return
  ST[c]=("pay_order",w,False,"");send(c,f"🔒 مقفولة بـ {price} جنيه\n💳 حول على فودافون كاش: {PAY_NUM}\nالاسم: {PAY_NAME}\nوبعد التحويل ابعت:\n1) اسكرين التحويل 📸\n2) الرقم اللي انت محول منه 📱\nبأي ترتيب.",[[("🔙 رجوع","back")]])
 def locked(c,w,price):
  if c==ADMIN or (c,w) in UNLOCK or (c,"all") in UNLOCK:return False
  pay(c,price,w);return True
-def tools(c):
- if not locked(c,"tools",90):send(c,"🛠 الأدوات",[[("🔗 اختصار رابط","t_short"),("🔢 عداد","t_count")],[("🌐 ترجمة","t_trans"),("🔁 تكرار كلام","t_repeat")],[("🎵 تحويل فيديو لصوت","t_v2a"),("📷 QR","t_qr")],[("🌍 ترجمة مباشرة","t_live"),("📥 استخراج فيديو سوشيال","t_extract")],[("🔍 فحص رابط","t_check"),("🧮 آلة حاسبة","t_calc")],[("🔙 رجوع","back")]])
-def more(c):
- if not locked(c,"more",50):send(c,"➕ المزيد",[[("✨ زخرفة","m_decor"),("🔊 تحويل النص لصوت","m_tts")],[("🔑 كلمات سر","m_pass"),("🖼 صور AI","m_img")],[("🧩 فك HTML","m_html"),("🔎 تحليل صور","m_analyze")],[("🔙 رجوع","back")]])
+def tools(c,mid=None):
+ if not locked(c,"tools",90):
+  t="🛠 الأدوات";k=[[("🔗 اختصار رابط","t_short"),("🔢 عداد","t_count")],[("🌐 ترجمة","t_trans"),("🔁 تكرار كلام","t_repeat")],[("🎵 تحويل فيديو لصوت","t_v2a"),("📷 QR","t_qr")],[("🌍 ترجمة مباشرة","t_live"),("📥 استخراج فيديو سوشيال","t_extract")],[("🔍 فحص رابط","t_check"),("🧮 آلة حاسبة","t_calc")],[("🔙 رجوع","back")]]
+  edit(c,mid,t,k) if mid else send(c,t,k)
+def more(c,mid=None):
+ if not locked(c,"more",50):
+  t="➕ المزيد";k=[[("✨ زخرفة","m_decor"),("🔊 تحويل النص لصوت","m_tts")],[("🔑 كلمات سر","m_pass"),("🖼 صور AI","m_img")],[("🧩 فك HTML","m_html"),("🔎 تحليل صور","m_analyze")],[("🔙 رجوع","back")]]
+  edit(c,mid,t,k) if mid else send(c,t,k)
 def trans(t):
  pair="ar|en" if re.search(r"[\u0600-\u06FF]",t) else "en|ar"
  try:
@@ -100,10 +115,10 @@ def handle_share(c,uid,mid,d,text,msg):
  if d=="share":
   if locked(c,"share",150):return True
   if not share:send(c,"التحذيرات مش موجودة.");return True
-  delete(c,mid);send(c,"🔗 اختر نوع المشاركة، وكل واحدة هيطلع لها لينك خاص بيها:",[[("📧 مشاركة إيميلات","link_email"),("🖼 مشاركة صور","link_photos")],[("🎬 مشاركة فيديوهات","link_videos"),("⚽ روابط بيس","link_pes")],[("🎮 روابط بابجي","link_pubg"),("➕ أخرى","link_other")],[("🔙 رجوع","back")]]);return True
+  edit(c,mid,"🔗 اختر نوع المشاركة، وكل واحدة هيطلع لها لينك خاص بيها:",[[("📧 مشاركة إيميلات","link_email"),("🖼 مشاركة صور","link_photos")],[("🎬 مشاركة فيديوهات","link_videos"),("⚽ روابط بيس","link_pes")],[("🎮 روابط بابجي","link_pubg"),("➕ أخرى","link_other")],[("🔙 رجوع","back")]]);return True
  if d.startswith("link_") and locked(c,"share",150):return True
  if d.startswith("link_") and share and d[5:] in share:
-  kind=d[5:];send(c,f"🔗 لينك مشاركة {share[kind]}:\nhttps://t.me/{bot_name()}?start=share_{kind}_{uid}\n\nانسخ اللينك وابعته له، هو هيفتحه ويلاقي التحذير.",[[("🔙 رجوع","back")]]);return True
+  kind=d[5:];edit(c,mid,f"🔗 لينك مشاركة {share[kind]}:\nhttps://t.me/{bot_name()}?start=share_{kind}_{uid}\n\nانسخ اللينك وابعته له، هو هيفتحه ويلاقي التحذير.",[[("🔙 رجوع","back")]]);return True
  if d=="share_no":
   s=SH.pop(c,None);delete(c,mid);send(c,"❌ تم الإلغاء، مش هيتبعت أي حاجة.")
   if isinstance(s,tuple):send(s[2],"❌ الطرف التاني رفض المشاركة.")
@@ -142,9 +157,9 @@ def handle_tasks(u):
   langs=["العربية 🇪🇬","English 🇬🇧","Français 🇨🇦","Español 🇪🇸","Deutsch 🇩🇪","Italiano 🇮🇹","Português 🇵🇹","Русский 🇷🇺","Türkçe 🇹🇷","中文 🇨🇳"]
   send(c,"اختر لغتك 🌍",[[("🌐 "+langs[i],f"lang_{i}"),("🌐 "+langs[i+1],f"lang_{i+1}")] for i in range(0,10,2)]);return
  if d.startswith("lang_"):delete(c,mid);main(c);return
- if d=="back":ST.pop(c,None);delete(c,mid);main(c);return
- if d=="back_tools":ST.pop(c,None);delete(c,mid);tools(c);return
- if d=="back_more":ST.pop(c,None);delete(c,mid);more(c);return
+ if d=="back":ST.pop(c,None);main(c,mid);return
+ if d=="back_tools":ST.pop(c,None);tools(c,mid);return
+ if d=="back_more":ST.pop(c,None);more(c,mid);return
  if d in ("abdo_fix","abdo_edit","abdo_test","abdo_report") and uid==ADMIN:
   ST[c]="abdo_ai"
   if d=="abdo_fix":send(c,"🔧 تمام يا ملك، ايه اللي بايظ؟ اكتبه وهقولك يتصلح ازاي:")
@@ -157,44 +172,41 @@ def handle_tasks(u):
   if isinstance(s,tuple) and s[0]=="extract_url":ST.pop(c,None);extract_video(c,s[1],d[2:])
   else:send(c,"ابعت اللينك الأول من زرار الاستخراج.")
   return
- if d=="admin" and uid==ADMIN:send(c,f"👑 لوحة المطور\nالمستخدمين: {len(USERS)}\nأوردرات مستنية: {len(ORDERS)}\nتقارير إصلاح: {len(REPORTS)}",[[("📣 رسالة للكل","broadcast")],[("🔧 فحص البوت","self_test"),("🔙 رجوع","back")]]);return
+ if d=="admin" and uid==ADMIN:edit(c,mid,f"👑 لوحة المطور\nالمستخدمين: {len(USERS)}\nأوردرات مستنية: {len(ORDERS)}\nتقارير إصلاح: {len(REPORTS)}",[[("📣 رسالة للكل","broadcast")],[("🔧 فحص البوت","self_test"),("🔙 رجوع","back")]]);return
  if d=="self_test" and uid==ADMIN:self_test(c);return
  if d=="broadcast" and uid==ADMIN:ST[c]="broadcast";send(c,"ابعت الرسالة:");return
- if d=="channel":send(c,"https://t.me/"+CHANNEL[1:],[[("🔙 رجوع","back")]]);return
- if d=="pay_info":send(c,"👑 انت المطور، كل حاجة ببلاش." if uid==ADMIN else f"💳 حول على فودافون كاش {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[("🔙 رجوع","back")]]);return
+ if d=="channel":edit(c,mid,"https://t.me/"+CHANNEL[1:],[[("🔙 رجوع","back")]]);return
+ if d=="pay_info":edit(c,mid,"👑 انت المطور، كل حاجة ببلاش." if uid==ADMIN else f"💳 حول على فودافون كاش {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[("🔙 رجوع","back")]]);return
  if d=="pay_all":pay(c,350,"all");return
- if d=="tools":delete(c,mid);tools(c);return
- if d=="more":delete(c,mid);more(c);return
+ if d=="tools":tools(c,mid);return
+ if d=="more":more(c,mid);return
  if d=="lessons":
-  delete(c,mid)
-  if not locked(c,"lessons",100):send(c,"📚 دروس الحماية:\n"+"\n".join(f"{i+1}) {x}" for i,x in enumerate(LESSONS)),[[("🔙 رجوع","back")]])
+  if not locked(c,"lessons",100):edit(c,mid,"📚 دروس الحماية:\n"+"\n".join(f"{i+1}) {x}" for i,x in enumerate(LESSONS)),[[("🔙 رجوع","back")]])
   return
  if d=="protect":
-  delete(c,mid)
-  if not locked(c,"protect",120):send(c,"🛡 حماية هاتفك:\n1) https://myaccount.google.com/security-checkup\n2) فعّل التحقق بخطوتين\n3) قفل شاشة وبصمة\n4) حدّث التطبيقات\n5) راجع الجلسات المتصلة",[[("🔙 رجوع","back")]])
+  if not locked(c,"protect",120):edit(c,mid,"🛡 حماية هاتفك:\n1) https://myaccount.google.com/security-checkup\n2) فعّل التحقق بخطوتين\n3) قفل شاشة وبصمة\n4) حدّث التطبيقات\n5) راجع الجلسات المتصلة",[[("🔙 رجوع","back")]])
   return
  if d=="pubg":
-  delete(c,mid);kb=[[(f"{PACKS[i][0]} 👑" if uid==ADMIN else f"{PACKS[i][0]} - {PACKS[i][1]} جنيه",f"pubg_{i}"),(f"{PACKS[i+1][0]} 👑" if uid==ADMIN else f"{PACKS[i+1][0]} - {PACKS[i+1][1]} جنيه",f"pubg_{i+1}")] for i in range(0,len(PACKS),2)]
-  send(c,"🎮 شحن بابجي\nاختر الباقة:",kb+[[("🔙 رجوع","back")]]);return
+  kb=[[(f"{PACKS[i][0]} 👑" if uid==ADMIN else f"{PACKS[i][0]} - {PACKS[i][1]} جنيه",f"pubg_{i}"),(f"{PACKS[i+1][0]} 👑" if uid==ADMIN else f"{PACKS[i+1][0]} - {PACKS[i+1][1]} جنيه",f"pubg_{i+1}")] for i in range(0,len(PACKS),2)]
+  edit(c,mid,"🎮 شحن بابجي\nاختر الباقة:",kb+[[("🔙 رجوع","back")]]);return
  if d.startswith("pubg_"):
   n,p=PACKS[int(d[5:])]
   if uid==ADMIN:ST[c]=("pubg_order",n,p,"",True,"المطور 👑");send(c,f"👑 اخترت {n} ببلاش\nابعت آي دي اللاعب:")
   else:ST[c]=("pubg_order",n,p,"",False,"");send(c,f"اخترت {n}\n💳 حول {p} جنيه على فودافون كاش {PAY_NUM} باسم {PAY_NAME}\nوبعد التحويل ابعت:\n1) اسكرين التحويل 📸\n2) الرقم اللي انت محول منه 📱\n3) آي دي اللاعب 🎮\nبأي ترتيب.")
   return
  if d=="video":
-  delete(c,mid)
   n=VID.get(uid,0)
   if n>=5 and uid!=ADMIN and (uid,"video") not in UNLOCK and (uid,"all") not in UNLOCK:send(c,"🎬 خلصت الـ 5 فيديوهات المجانية.");pay(c,50,"video");return
-  ST[c]="video";send(c,f"🎬 اكتب وصف الفيديو\nالمجاني اللي فاضل لك: {max(0,5-n)} من 5" if uid!=ADMIN else "🎬 اكتب وصف الفيديو 👑",[[("🔙 رجوع","back")]]);return
+  ST[c]="video";edit(c,mid,f"🎬 اكتب وصف الفيديو\nالمجاني اللي فاضل لك: {max(0,5-n)} من 5" if uid!=ADMIN else "🎬 اكتب وصف الفيديو 👑",[[("🔙 رجوع","back")]]);return
  if d=="t_extract":
-  delete(c,mid);send(c,"📥 مرحباً بك في أداة تحميل الفيديوهات\nيمكنك تحميل الفيديو بدون علامة مائية بكل سهولة.\n\n👇 اختر المنصة التي تريد التحميل منها في الأسفل، ثم أرسل الرابط.\n\nبوت المطور عبدو 👑",[[("🎵 تيك توك (TikTok)","ex_tt")],[("📸 إنستقرام (Instagram)","ex_ig")],[("📘 فيسبوك (Facebook)","ex_fb")],[("🎬 يوتيوب (YouTube)","ex_yt")],[("⬅️ رجوع للقائمة","back_tools")]]);return
+  edit(c,mid,"📥 مرحباً بك في أداة تحميل الفيديوهات\nيمكنك تحميل الفيديو بدون علامة مائية بكل سهولة.\n\n👇 اختر المنصة التي تريد التحميل منها في الأسفل، ثم أرسل الرابط.\n\nبوت المطور عبدو 👑",[[("🎵 تيك توك (TikTok)","ex_tt")],[("📸 إنستقرام (Instagram)","ex_ig")],[("📘 فيسبوك (Facebook)","ex_fb")],[("🎬 يوتيوب (YouTube)","ex_yt")],[("⬅️ رجوع للقائمة","back_tools")]]);return
  if d=="services" and uid==ADMIN:
-  delete(c,mid);send(c,"🛠 خدمات المطور 👑\nاختر:",[[("➕ إضافة صديق بدون اشتراك","srv_add")],[("🚫 حظر مستخدم","srv_ban")],[("🔄 تجديد اشتراك مستخدم","srv_renew")],[("❌ إلغاء اشتراك مستخدم","srv_cancel")],[("⬅️ رجوع للقائمة","back")]]);return
+  edit(c,mid,"🛠 خدمات المطور 👑\nاختر:",[[("➕ إضافة صديق بدون اشتراك","srv_add")],[("🚫 حظر مستخدم","srv_ban")],[("✅ إلغاء حظر مستخدم","srv_unban")],[("🔄 تجديد اشتراك مستخدم","srv_renew")],[("❌ إلغاء اشتراك مستخدم","srv_cancel")],[("⬅️ رجوع للقائمة","back")]]);return
  if d.startswith("srv_") and uid==ADMIN:
-  delete(c,mid);ST[c]=("srv_wait",d);names={"srv_add":"إضافة صديق بدون اشتراك","srv_ban":"حظر مستخدم","srv_cancel":"إلغاء اشتراك مستخدم","srv_renew":"تجديد اشتراك مستخدم"};send(c,f"هات يوزر المستخدم لـ {names[d]}:\nمثال: @abdo123\nأو ابعت الآي دي بتاعه.",[[("🔙 رجوع","back")]]);return
+  delete(c,mid);ST[c]=("srv_wait",d);names={"srv_add":"إضافة صديق بدون اشتراك","srv_ban":"حظر مستخدم","srv_unban":"إلغاء حظر مستخدم","srv_cancel":"إلغاء اشتراك مستخدم","srv_renew":"تجديد اشتراك مستخدم"};send(c,f"هات يوزر المستخدم لـ {names[d]}:\nمثال: @abdo123\nأو ابعت الآي دي بتاعه.",[[("🔙 رجوع","back")]]);return
  if d=="m_pass":send(c,"🔑 "+''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(16)),[[("🔙 رجوع","back_more")]]);return
  prompts={"t_count":"ابعت النص:","t_short":"ابعت الرابط:","t_repeat":"ابعت الكلام:","t_trans":"ابعت النص:","t_live":"ابعت النص:","t_calc":"ابعت العملية زي 5*3+2:","t_check":"ابعت الرابط:","t_qr":"ابعت النص أو الرابط:","t_v2a":"ابعت الفيديو:","ex_tt":"ابعت رابط تيك توك:","ex_yt":"ابعت رابط يوتيوب:","ex_fb":"ابعت رابط فيسبوك:","ex_ig":"ابعت رابط إنستجرام:","m_tts":"ابعت النص:","m_decor":"ابعت النص:","m_img":"اكتب وصف الصورة:","m_analyze":"ابعت الصورة:","m_html":"ابعت كود HTML:"}
- if d in prompts:ST[c]=d;send(c,prompts[d],[[("🔙 رجوع","back_tools" if d[0] in "te" else "back_more")]]);return
+ if d in prompts:ST[c]=d;edit(c,mid,prompts[d],[[("🔙 رجوع","back_tools" if d[0] in "te" else "back_more")]]);return
  if text.startswith("/unlock") and uid==ADMIN:
   p=text.split()
   if len(p)==3:UNLOCK.add((int(p[1]),p[2]));send(c,"✅ اتفتح")
@@ -234,18 +246,29 @@ def handle_tasks(u):
   if not target:send(c,"❌ مش لاقي المستخدم ده.\nلازم يكون بعت للبوت قبل كده، أو ابعت الآي دي بتاعه بالأرقام.");return
   if action=="srv_add":FRIENDS.add(target);UNLOCK.add((target,"all"));send(c,f"✅ تم، ضفت @{uname} صديق بدون اشتراك 👑\nID: {target}");send(target,"✅ المطور ضافك صديق، كل حاجة اتفتحت ليك ببلاش 👑")
   elif action=="srv_ban":BANNED.add(target);send(c,f"🚫 تم حظر @{uname}\nID: {target}");send(target,"🚫 اتحظرت من البوت.")
+  elif action=="srv_unban":BANNED.discard(target);send(c,f"✅ تم إلغاء حظر @{uname}\nID: {target}");send(target,"✅ المطور لغى حظرك، تقدر تستخدم البوت تاني 👑")
   elif action=="srv_cancel":
    for x in list(UNLOCK):
     if x[0]==target:UNLOCK.discard(x)
    FRIENDS.discard(target);send(c,f"❌ تم إلغاء اشتراك @{uname}\nID: {target}");send(target,"❌ اشتراكك اتلغى.")
   elif action=="srv_renew":BANNED.discard(target);UNLOCK.add((target,"all"));send(c,f"🔄 تم تجديد اشتراك @{uname}\nID: {target}");send(target,"🔄 اشتراكك اتجدد، كل حاجة اتفتحت ليك 👑")
   return
+ if isinstance(s,tuple) and s[0]=="noor_send" and uid==ADMIN and text:
+  uname=text.strip().lstrip("@").lower();target=int(uname) if uname.isdigit() else USERNAMES.get(uname)
+  if not target:send(c,"❌ مش لاقي الآي دي ده، ابعت الآي دي بالأرقام أو اليوزر صح.");return
+  send(target,s[1]);ST.pop(c,None);send(c,f"✅ نور راحت قالتله 👌\nID: {target}");main(c);return
  if s=="broadcast" and uid==ADMIN and text:
   ST.pop(c,None)
   for x in USERS:send(x,text)
   send(c,"✅ اتبعتت");return
  if not text:return
- if s=="ai" and uid==ADMIN:send(c,ai_reply("نور","مساعدة الشات الخاصة بعبدو المطور",text));return
+ if s=="ai" and uid==ADMIN:
+  if "مفيش فلوس" in text or "موصلتش" in text or "قوليله" in text or "روحي" in text:
+   msg_noor="❌ يا برنس، مفيش فلوس وصلت، اتأكد من التحويل وابعت اسكرين تاني 📸"
+   if ORDERS:
+    target=ORDERS[-1][0];send(target,msg_noor);send(c,f"✅ نور راحت قالتله مفيش فلوس وصلت 👌\nID: {target}");return
+   ST[c]=("noor_send",msg_noor);send(c,"نور: مفيش أوردر مستني، هات الآي دي بتاعه أو اليوزر بتاعه وأنا أروح أقوله مفيش فلوس وصلت 👌");return
+  send(c,ai_reply("نور","مساعدة الشات الخاصة بعبدو المطور",text));return
  if s=="abdo_ai" and uid==ADMIN:
   if text in ("الأعطال","التقرير"):send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"));return
   if text in ("فحص","افحص","شيك"):self_test(c);return
