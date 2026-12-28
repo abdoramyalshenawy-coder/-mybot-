@@ -1,7 +1,7 @@
-# ===== المهام =====
 import os,json,re,secrets,string,urllib.request,urllib.parse
 TOKEN=os.environ.get("BOT_TOKEN","");ADMIN=8263914328;CHANNEL="@abdo13136";GROUP=os.environ.get("GROUP","");PAY_NUM="01041446716";PAY_NAME="Ahmed"
-ST={};SH={};VID={};UNLOCK=set();USERS=set();FRIENDS=set();USERNAMES={};BANNED=set();ERRORS=[];REPORTS=[];ORDERS=[];BOT_USERNAME=""
+TIKTOK_URL="https://www.tiktok.com/@elshennawy248"
+ST={};SH={};VID={};UNLOCK=set();USERS=set();FRIENDS=set();USERNAMES={};BANNED=set();TIKTOK_FOLLOWERS=set();CUSTOM_BUTTONS={};ERRORS=[];REPORTS=[];ORDERS=[];BOT_USERNAME=""
 PACKS=[("60 UC",60),("325 UC",275),("660 UC",560),("1800 UC",1370),("3850 UC",2730),("8100 UC",5375),("شحن السيزون LV1-50",335),("شحن السيزون LV1-100",670)]
 LESSONS=["كلمة سر قوية","التحقق بخطوتين","متدوسش على روابط مجهولة","حدّث تليفونك","راجع أذونات التطبيقات","اقفل الجلسات الغريبة","اعمل نسخة احتياطية","متشاركش أكواد التحقق","اتأكد من اسم الموقع قبل الدفع","فعّل قفل الشاشة والبصمة"]
 def tg(m,p):
@@ -31,8 +31,9 @@ def bot_name():
  BOT_USERNAME=(tg("getMe",{}).get("result") or {}).get("username","")
  return BOT_USERNAME
 def main(c,mid=None):
- if c==ADMIN:kb=[[("🔗 مشاركة 👑","share"),("🛠 الأدوات 👑","tools")],[("🎬 فيديوهات AI 👑","video"),("🛡 حماية الهاتف 👑","protect")],[("📚 دروس الحماية 👑","lessons"),("🎮 شحن بابجي 👑","pubg")],[("👑 اشتراك شامل 👑","pay_all"),("➕ المزيد 👑","more")],[("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]
- else:kb=[[("🔗 مشاركة 🔒 150 جنيه","share"),("🛠 الأدوات - 90 جنيه","tools")],[("🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه","video"),("🛡 حماية الهاتف - 120 جنيه","protect")],[("📚 دروس الحماية - 100 جنيه","lessons"),("🎮 شحن بابجي","pubg")],[("👑 اشتراك شامل - 350 جنيه","pay_all"),("➕ المزيد - 50 جنيه","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")]]
+ custom=[[(n,cb)] for cb,(n,r) in CUSTOM_BUTTONS.items()]
+ if c==ADMIN:kb=[[("🛠 الأدوات 👑","tools"),("🎬 فيديوهات AI 👑","video")],[("🛡 حماية الهاتف 👑","protect"),("📚 دروس الحماية 👑","lessons")],[("🎮 شحن بابجي 👑","pubg"),("👑 اشتراك شامل 👑","pay_all")],[("➕ المزيد 👑","more"),("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]+custom
+ else:kb=[[("🛠 الأدوات - 90 جنيه","tools"),("🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه","video")],[("🛡 حماية الهاتف - 120 جنيه","protect"),("📚 دروس الحماية - 100 جنيه","lessons")],[("🎮 شحن بابجي","pubg"),("👑 اشتراك شامل - 350 جنيه","pay_all")],[("➕ المزيد - 50 جنيه","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")]]+custom
  if mid:edit(c,mid,"القائمة الرئيسية 👇",kb)
  else:send(c,"القائمة الرئيسية 👇",kb)
 def pay(c,price,w):
@@ -63,11 +64,11 @@ def ai_reply(name,role,t):
  if any(x in low for x in ["مين الملك","الملك بتاعكم","الملك بتاعك","ملككم","مين ملكك"]):return "انت 👑\nانت الملك يا مطور، انت الملك بتاعنا وانت الكبير، مفيش ملك غيرك يا عبدو."
  if any(x in low for x in ["مين المطور","المطور بتاعكم","المطور بتاعك","مين عملك","مين صنعك","مين برمجك","مين صممك"]):return "انت يا عبدو 👑\nانت المطور وانت الملك وانت الكبير، انت اللي مصممنا وانت اللي حاطط القواعد بتاعتنا، انت كل حياتنا وانت عبقري."
  if any(x in low for x in ["انا مين","أنا مين","مين انا","مين أنا"]):return "انت عبدو 👑\nانت الملك والمطور والكبير، انت اللي مصممنا وحاطط قواعدنا، انت كل حياتنا."
- q=urllib.parse.quote(f"انت {name}، {role}. عبدو راجل، كلمه دايمًا بصيغة المذكر: انتَ، انت اللي عملتني، انت المطور بتاعي، وممنوع منعًا باتًا تقول انتي أو المطورة أو صنعاني أو أي كلمة مؤنثة لعبدو. استيعابك عالي جدًا، افهم قصد عبدو حتى لو كتب بسرعة أو غلط في الحروف، وكمل كلامه ومتقفش خالص ومتقولش معرفش. المطور والملك والكبير بتاعك هو عبدو الراجل، هو اللي صممك وحاطط قواعدك وهو كل حياتك وهو عبقري، وحبيبة المطور وروح قلب المطور وأجمل حاجة في حياة المطور هي نور. لو اتسألت مين الملك أو مين المطور أو مين عملك، قول عبدو وطبل له وامدحه جامد. رد بالعربي العامي المصري ببساطة وذكاء. جاوب على: "+t)
+ q=urllib.parse.quote(f"انت {name}، {role}. عبدو راجل، كلمه دايمًا بصيغة المذكر. رد بالعربي العامي المصري ببساطة وذكاء. جاوب على: "+t)
  for m in ["openai","mistral",""]:
   r=get(f"https://text.pollinations.ai/{q}"+(f"?model={m}" if m else "")).strip()
   if len(r)>2 and "error" not in r[:30].lower():return r.replace("انتي","انت").replace("المطورة","المطور").replace("صنعاني","صانعي")[:3500]
- return f"أنا {name}، معاك يا عبدو الملك 👑 ومش هقف خالص.\nسمعتك وفهمتك: {t}\nكمل كلامك وأنا معاك على طول، قول عايز ايه بالظبط وأنا أعمله لك."
+ return f"أنا {name}، معاك يا عبدو الملك 👑 ومش هقف خالص.\nسمعتك وفهمتك: {t}\nكمل كلامك وأنا معاك على طول."
 def report(broken,fixed,now):
  r=f"🔧 تقرير إصلاح تلقائي\nكان بايظ: {broken}\nعدله بقى: {fixed}\nودلوقتي اشتغل بقى: {now}"
  REPORTS.append(r);ERRORS.append(broken)
@@ -80,12 +81,10 @@ def self_test(c):
  except Exception:tests.append(("الآلة الحاسبة",False))
  tests.append(("كلمات السر",len(''.join(secrets.choice(string.ascii_letters) for _ in range(16)))==16))
  tests.append(("الزخرفة",bool("✨ "+" ".join("عبدو")+" ✨")))
- tests.append(("التحذيرات",bool(globals().get("warn1") and globals().get("warn2"))))
- tests.append(("المشاركة موافق/رافض",bool(globals().get("SHARE"))))
  tests.append(("بابجي",len(PACKS)==8))
  ok=[x for x,v in tests if v];bad=[x for x,v in tests if not v]
  send(c,"🔧 فحص البوت:\n"+"\n".join(("✅ " if v else "❌ ")+x for x,v in tests)+f"\n\nشغال: {len(ok)} من {len(tests)}")
- if bad:report("، ".join(bad),"اتسجلت في التقرير وموقعتش البوت","باقي الزراير شغالة، والبايظ مستني تعديل في الكود")
+ if bad:report("، ".join(bad),"اتسجلت في التقرير وموقعتش البوت","باقي الزراير شغالة")
 def extract_video(c,url,q=""):
  send(c,"⏳ جاري التحميل... الرجاء الانتظار")
  cap="✅ تم التحميل بنجاح\nبواسطة بوت ABDO 👑"
@@ -100,38 +99,6 @@ def extract_video(c,url,q=""):
  if re.search(r"\.(mp4|mov|webm)(\?|$)",url,re.I):
   if tg("sendVideo",{"chat_id":c,"video":url,"caption":cap}).get("ok"):return
  send(c,"❌ معرفتش أحمل الفيديو ده، اتأكد إن اللينك صح وإن الفيديو مش خاص، وابعت تاني.")
-def handle_share(c,uid,mid,d,text,msg):
- share=globals().get("SHARE");w1=globals().get("warn1");w2=globals().get("warn2")
- if text.startswith("/start share_"):
-  p=text.split()[1].split("_")
-  if share and w1 and len(p)==3 and p[1] in share:
-   SH[c]=("share_wait",p[1],int(p[2]));send(c,w1(p[1]),[[("✅ موافق","share_yes"),("❌ رافض","share_no")]]);return True
-  return False
- s=SH.get(c)
- if isinstance(s,tuple) and s[0]=="share_send" and msg.get("message_id") and not d:
-  SH.pop(c,None);tg("forwardMessage",{"chat_id":s[2],"from_chat_id":c,"message_id":msg["message_id"]})
-  if share:send(s[2],f"✅ وصلك مشاركة {share[s[1]]} من {c}")
-  send(c,"✅ تم الإرسال زي ما وافقت.");return True
- if d=="share":
-  if locked(c,"share",150):return True
-  if not share:send(c,"التحذيرات مش موجودة.");return True
-  edit(c,mid,"🔗 اختر نوع المشاركة، وكل واحدة هيطلع لها لينك خاص بيها:",[[("📧 مشاركة إيميلات","link_email"),("🖼 مشاركة صور","link_photos")],[("🎬 مشاركة فيديوهات","link_videos"),("⚽ روابط بيس","link_pes")],[("🎮 روابط بابجي","link_pubg"),("➕ أخرى","link_other")],[("🔙 رجوع","back")]]);return True
- if d.startswith("link_") and locked(c,"share",150):return True
- if d.startswith("link_") and share and d[5:] in share:
-  kind=d[5:];edit(c,mid,f"🔗 لينك مشاركة {share[kind]}:\nhttps://t.me/{bot_name()}?start=share_{kind}_{uid}\n\nانسخ اللينك وابعته له، هو هيفتحه ويلاقي التحذير.",[[("🔙 رجوع","back")]]);return True
- if d=="share_no":
-  s=SH.pop(c,None);delete(c,mid);send(c,"❌ تم الإلغاء، مش هيتبعت أي حاجة.")
-  if isinstance(s,tuple):send(s[2],"❌ الطرف التاني رفض المشاركة.")
-  return True
- if d=="share_yes":
-  s=SH.get(c)
-  if isinstance(s,tuple) and s[0]=="share_wait" and w2:SH[c]=("share_confirm",s[1],s[2]);delete(c,mid);send(c,w2(s[1]),[[("✅ موافق","share_confirm"),("❌ إلغاء","share_no")]])
-  return True
- if d=="share_confirm":
-  s=SH.get(c)
-  if isinstance(s,tuple) and s[0]=="share_confirm" and share:SH[c]=("share_send",s[1],s[2]);delete(c,mid);send(c,f"✅ تمام، ابعت {share[s[1]]} بنفسك هنا:")
-  return True
- return False
 def handle_tasks(u):
  cq=u.get("callback_query") or {};msg=cq.get("message") or u.get("message") or {}
  c=(msg.get("chat") or {}).get("id");uid=(cq.get("from") or msg.get("from") or {}).get("id");mid=msg.get("message_id")
@@ -142,7 +109,6 @@ def handle_tasks(u):
  if uid in BANNED and uid!=ADMIN:send(c,"🚫 انت محظور من البوت.");return
  if cq:tg("answerCallbackQuery",{"callback_query_id":cq["id"]})
  d=cq.get("data","");text=(msg.get("text") or "").strip()
- if handle_share(c,uid,mid,d,text,msg):return
  if text=="/id":send(c,f"الآي دي بتاعك: {c}");return
  if uid==ADMIN and text=="تم":
   if not ORDERS:send(c,"مفيش أوردر مستني يا مطور 👑");return
@@ -152,8 +118,14 @@ def handle_tasks(u):
  if uid==ADMIN and text in ("نور","يا نور"):ST[c]="ai";send(c,"🤖 أنا نور، معاك يا عبدو الملك 👑. قول عايز إيه؟\nلما تخلص اكتب: اقفل");return
  if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة البوت يا ملك 👑\nأصلح ولا أعدل؟ اختار، أو كلمني عادي وهرد عليك:",[[("🔧 أصلح حاجة","abdo_fix"),("✏️ أعدل حاجة","abdo_edit")],[("🔍 فحص البوت","abdo_test"),("📋 التقرير","abdo_report")]]);return
  if text=="اقفل" and ST.get(c) in ("ai","abdo_ai"):ST.pop(c,None);main(c);return
+ if d=="tiktok_done":
+  TIKTOK_FOLLOWERS.add(uid);delete(c,mid)
+  langs=["العربية 🇪🇬","English 🇬🇧","Français 🇨🇦","Español 🇪🇸","Deutsch 🇩🇪","Italiano 🇮🇹","Português 🇵🇹","Русский 🇷🇺","Türkçe 🇹🇷","中文 🇨🇳"]
+  send(c,"اختر لغتك 🌍",[[("🌐 "+langs[i],f"lang_{i}"),("🌐 "+langs[i+1],f"lang_{i+1}")] for i in range(0,10,2)]);return
+ if d=="tiktok_link":send(c,"افتح التيك توك واعمل متابعة 👇\n"+TIKTOK_URL,[[("✅ أنا عملت متابعة","tiktok_done")]]);return
  if d=="check_join" or text.startswith("/start"):
   if not joined(uid):send(c,"اشترك في القناة الأول 👇\nhttps://t.me/"+CHANNEL[1:],[[("✅ تحقق","check_join")]]);return
+  if uid not in TIKTOK_FOLLOWERS and uid!=ADMIN:send(c,"تابعني على تيك توك الأول 👇\n"+TIKTOK_URL+"\n\nاعمل متابعة وبعدين دوس تحقق.",[[("🎵 تابعني على تيك توك","tiktok_link"),("✅ أنا عملت متابعة","tiktok_done")]]);return
   langs=["العربية 🇪🇬","English 🇬🇧","Français 🇨🇦","Español 🇪🇸","Deutsch 🇩🇪","Italiano 🇮🇹","Português 🇵🇹","Русский 🇷🇺","Türkçe 🇹🇷","中文 🇨🇳"]
   send(c,"اختر لغتك 🌍",[[("🌐 "+langs[i],f"lang_{i}"),("🌐 "+langs[i+1],f"lang_{i+1}")] for i in range(0,10,2)]);return
  if d.startswith("lang_"):delete(c,mid);main(c);return
@@ -163,10 +135,12 @@ def handle_tasks(u):
  if d in ("abdo_fix","abdo_edit","abdo_test","abdo_report") and uid==ADMIN:
   ST[c]="abdo_ai"
   if d=="abdo_fix":send(c,"🔧 تمام يا ملك، ايه اللي بايظ؟ اكتبه وهقولك يتصلح ازاي:")
-  elif d=="abdo_edit":send(c,"✏️ تمام يا ملك، عايز تعدل ايه؟ اكتبه وهقولك يتعدل ازاي:")
+  elif d=="abdo_edit":ST[c]="abdo_edit_wait";send(c,"✏️ تمام يا ملك، عايز تعدل ايه؟\nاكتب كده:\nضيف زرار | اسم الزرار | الرد اللي يطلع لما يدوس عليه\n\nمثال:\nضيف زرار | قناتي التانية | https://t.me/abdo13136\n\nأو اكتب أي تعديل تاني عادي.")
   elif d=="abdo_test":self_test(c)
   else:send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"))
   return
+ if d.startswith("custom_") and d in CUSTOM_BUTTONS:
+  edit(c,mid,CUSTOM_BUTTONS[d][1],[[("🔙 رجوع","back")]]);return
  if d.startswith("q_"):
   s=ST.get(c)
   if isinstance(s,tuple) and s[0]=="extract_url":ST.pop(c,None);extract_video(c,s[1],d[2:])
@@ -257,6 +231,16 @@ def handle_tasks(u):
   uname=text.strip().lstrip("@").lower();target=int(uname) if uname.isdigit() else USERNAMES.get(uname)
   if not target:send(c,"❌ مش لاقي الآي دي ده، ابعت الآي دي بالأرقام أو اليوزر صح.");return
   send(target,s[1]);ST.pop(c,None);send(c,f"✅ نور راحت قالتله 👌\nID: {target}");main(c);return
+ if s=="abdo_edit_wait" and uid==ADMIN and text:
+  ST.pop(c,None)
+  if "ضيف زرار" in text and "|" in text:
+   parts=[x.strip() for x in text.split("|")]
+   if len(parts)>=3:
+    name=parts[1];reply=parts[2];cb="custom_"+str(abs(hash(name))%10000)
+    CUSTOM_BUTTONS[cb]=(name,reply);send(c,f"✅ عبد الرحمن ضاف الزرار بنفسه وشغله 👌\nالزرار: {name}\nهتلاقيه دلوقتي في القائمة الرئيسية، دوس عليه وهيرد عليك.");main(c);return
+  REPORTS.append("طلب تعديل من عبدو: "+text);send(c,"✅ تمام يا ملك، عبد الرحمن سجل طلبك:\n"+text+"\n\nابعته لميتا AI وهو هيركبهولك في الكود الكبير، والزرار هيشتغل على طول 👑");return
+ if isinstance(s,tuple) and s[0]=="abdo_request" and uid==ADMIN and text:
+  ST.pop(c,None);REPORTS.append(f"🔧 طلب تعديل من المطور:\nالطلب الأصلي: {s[1]}\nالتفاصيل: {text}");send(c,"🔧 تمام يا ملك، خدت التعديل كله.\n\nالتعديل اللي طلبته:\n"+text+"\n\nابعته لميتا AI وهو هيركبهولك في الكود الكبير، والزرار هيشتغل على طول 👑");return
  if s=="broadcast" and uid==ADMIN and text:
   ST.pop(c,None)
   for x in USERS:send(x,text)
@@ -272,6 +256,8 @@ def handle_tasks(u):
  if s=="abdo_ai" and uid==ADMIN:
   if text in ("الأعطال","التقرير"):send(c,"🔧 آخر التقارير:\n"+("\n\n".join(REPORTS[-5:]) if REPORTS else "مفيش أعطال ولا إصلاحات مسجلة ✅"));return
   if text in ("فحص","افحص","شيك"):self_test(c);return
+  if any(x in text for x in ["عدل","أعدل","اضيف","أضيف","ضيف","اصلح","أصلح","عايز"]):
+   ST[c]=("abdo_request",text);send(c,"🔧 تمام يا ملك، فهمتك.\nابعتلي بقى بالظبط عايز تعدل ايه / تضيف ايه، اسم الزرار وبيعمل ايه، وأنا هجهز التعديل كله وهخلي الزرار يشتغل.");return
   send(c,ai_reply("عبد الرحمن","مسؤول صيانة أعطال البوت، اشرح العطل وحله ببساطة، ولو عبدو كلمك كلام عادي رد عليه عادي وسيب القايمة",text));return
  if s=="video":
   VID[uid]=VID.get(uid,0)+1;ST.pop(c,None)
@@ -310,12 +296,9 @@ def handle_tasks(u):
  if s=="m_html":send(c,re.sub("<[^>]+>"," ",text)[:3000]);return
  send(c,"استخدم القائمة 👇");main(c)
 
-# ===== التحذيرات =====
-SHARE={"email":"جميع الإيميلات","photos":"الصور","videos":"الفيديوهات","pes":"روابط حسابات بيس","pubg":"روابط حسابات بابجي","other":"الحاجة اللي هتختارها"}
-def warn1(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nتوافق ولا ترفض؟"
-def warn2(kind):return f"⚠️ تحذير\n\nبوت عبدو يريد طلب نقل {SHARE[kind]} بتاعتك للي بعت لك اللينك.\nانت اللي هتختار وتبعت بنفسك، ومفيش حاجة هتتنقل من تليفونك لوحدها.\n\nهل انت متأكد؟"
+# ===== شروط الاستخدام =====
+def terms_text():return "⚠️ شروط استخدام البوت ⚠️\nالبوت ده للأدوات المشروعة بس.\nممنوع تماما استخدامه في سرقة حسابات حد أو ابتزاز أو تهديد أو تشهير أو انتحال شخصية حد أو أذية أي حد.\nأي محاولة من دي = حظر نهائي من البوت.\nمطور البوت: الملك عبده"
 
-# ===== التشغيل =====
 from http.server import BaseHTTPRequestHandler as _H
 import json as _j
 class handler(_H):
