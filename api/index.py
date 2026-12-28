@@ -71,14 +71,20 @@ def self_test(c):
  ok=[x for x,v in tests if v];bad=[x for x,v in tests if not v]
  send(c,"🔧 فحص البوت:\n"+"\n".join(("✅ " if v else "❌ ")+x for x,v in tests)+f"\n\nشغال: {len(ok)} من {len(tests)}")
  if bad:report("، ".join(bad),"اتسجلت في التقرير وموقعتش البوت","باقي الزراير شغالة، والبايظ مستني تعديل في الكود")
-def extract_video(c,url,q):
- send(c,f"⏳ ثواني، بجهز الفيديو MP4 بجودة {q}...")
+def extract_video(c,url,q=""):
+ send(c,"⏳ جاري التحميل... الرجاء الانتظار")
+ cap="✅ تم التحميل بنجاح\nبواسطة بوت ABDO 👑"
+ try:
+  r=json.loads(get("https://www.tikwm.com/api/?"+urllib.parse.urlencode({"url":url,"hd":1})))
+  d=r.get("data") or {};v=d.get("hdplay") or d.get("play")
+  if v:
+   if v.startswith("/"):v="https://www.tikwm.com"+v
+   if tg("sendVideo",{"chat_id":c,"video":v,"caption":cap}).get("ok"):return
+   if tg("sendDocument",{"chat_id":c,"document":v,"caption":cap}).get("ok"):return
+ except Exception:pass
  if re.search(r"\.(mp4|mov|webm)(\?|$)",url,re.I):
-  r=tg("sendVideo",{"chat_id":c,"video":url,"caption":f"✅ الفيديو MP4 بجودة {q}"})
-  if not r.get("ok"):r=tg("sendDocument",{"chat_id":c,"document":url,"caption":f"✅ ملف MP4 بجودة {q}"})
-  if not r.get("ok"):send(c,"❌ معرفتش أبعت الفيديو، يمكن حجمه أكبر من حد تليجرام.\nاللينك المباشر:\n"+url)
- else:
-  send(c,f"🎬 اخترت MP4 {q}\n🔗 {url}")
+  if tg("sendVideo",{"chat_id":c,"video":url,"caption":cap}).get("ok"):return
+ send(c,"❌ معرفتش أحمل الفيديو ده، اتأكد إن اللينك صح وإن الفيديو مش خاص، وابعت تاني.")
 def handle_share(c,uid,mid,d,text,msg):
  share=globals().get("SHARE");w1=globals().get("warn1");w2=globals().get("warn2")
  if text.startswith("/start share_"):
@@ -246,7 +252,7 @@ def handle_tasks(u):
  if s=="t_check":send(c,"✅ الرابط شغال" if get(text) else "❌ الرابط مش بيرد");return
  if s in ("ex_tt","ex_yt","ex_fb","ex_ig"):
   if not text.startswith("http"):send(c,"ابعت لينك صح يبدأ بـ http");return
-  ST[c]=("extract_url",text);send(c,"📥 وصل اللينك، اختر الجودة MP4:",[[("320 MP4","q_320"),("720 MP4","q_720"),("1080 MP4","q_1080")],[("🔙 رجوع","back_tools")]]);return
+  ST.pop(c,None);extract_video(c,text);return
  if s=="m_tts":
   r=tg("sendAudio",{"chat_id":c,"audio":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+urllib.parse.quote(text[:180])})
   if not r.get("ok"):send(c,"الصوت واقف لحظيًا، النص بتاعك:\n"+text)
