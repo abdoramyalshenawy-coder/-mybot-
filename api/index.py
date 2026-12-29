@@ -2,28 +2,88 @@ import os,json,re,secrets,string,urllib.request,urllib.parse
 TOKEN=os.environ.get("BOT_TOKEN","");ADMIN=8263914328;CHANNEL="@abdo13136";GROUP=os.environ.get("GROUP","");PAY_NUM="01041446716";PAY_NAME="Ahmed"
 TIKTOK_URL="https://www.tiktok.com/@elshennawy248"
 ST={};SH={};VID={};UNLOCK=set();USERS=set();FRIENDS=set();USERNAMES={};BANNED=set();TIKTOK_FOLLOWERS=set();CUSTOM_BUTTONS={};ERRORS=[];REPORTS=[];ORDERS=[];BOT_USERNAME=""
-LANG={}  # <-- جديد: بيحفظ لغة كل واحد
+LANG={}
 LANGS=["ar","en","fr","es","de","it","pt","ru","tr","zh"]
 LANG_NAMES=["العربية 🇪🇬","English 🇬🇧","Français 🇨🇦","Español 🇪🇸","Deutsch 🇩🇪","Italiano 🇮🇹","Português 🇵🇹","Русский 🇷🇺","Türkçe 🇹🇷","中文 🇨🇳"]
 
-# ترجمات القوايم كلها
+# ===== كل الترجمات =====
 TR={
-"ar": {"menu":"القائمة الرئيسية 👇","tools":"🛠 الأدوات","video":"🎬 فيديوهات AI","protect":"🛡 حماية الهاتف","lessons":"📚 دروس الحماية","pubg":"🎮 شحن بابجي","all":"👑 اشتراك شامل","more":"➕ المزيد","services":"🛠 خدمات","channel":"📢 قناتي","pay":"💳 طريقة الدفع","admin":"👑 لوحة المطور","back":"🔙 رجوع","use_menu":"استخدم القائمة 👇","pay_info":"💳 حول على فودافون كاش","free_admin":"👑 انت المطور، كل حاجة ببلاش.","choose":"اختر لغتك 🌍","tools_title":"🛠 الأدوات","more_title":"➕ المزيد"},
-"en": {"menu":"Main Menu 👇","tools":"🛠 Tools","video":"🎬 AI Videos","protect":"🛡 Phone Protection","lessons":"📚 Protection Lessons","pubg":"🎮 PUBG Charge","all":"👑 Full Subscription","more":"➕ More","services":"🛠 Services","channel":"📢 My Channel","pay":"💳 Payment","admin":"👑 Admin Panel","back":"🔙 Back","use_menu":"Use the menu 👇","pay_info":"💳 Transfer to Vodafone Cash","free_admin":"👑 You are the developer, everything is free.","choose":"Choose your language 🌍","tools_title":"🛠 Tools","more_title":"➕ More"},
-"fr": {"menu":"Menu Principal 👇","tools":"🛠 Outils","video":"🎬 Vidéos AI","protect":"🛡 Protection Téléphone","lessons":"📚 Leçons de Protection","pubg":"🎮 Recharge PUBG","all":"👑 Abonnement Complet","more":"➕ Plus","services":"🛠 Services","channel":"📢 Ma Chaîne","pay":"💳 Paiement","admin":"👑 Panneau Admin","back":"🔙 Retour","use_menu":"Utilisez le menu 👇","pay_info":"💳 Transfert Vodafone Cash","free_admin":"👑 Tu es le développeur, tout est gratuit.","choose":"Choisissez votre langue 🌍","tools_title":"🛠 Outils","more_title":"➕ Plus"},
-"es": {"menu":"Menú Principal 👇","tools":"🛠 Herramientas","video":"🎬 Videos AI","protect":"🛡 Protección Teléfono","lessons":"📚 Lecciones","pubg":"🎮 Recarga PUBG","all":"👑 Suscripción Completa","more":"➕ Más","services":"🛠 Servicios","channel":"📢 Mi Canal","pay":"💳 Pago","admin":"👑 Panel Admin","back":"🔙 Atrás","use_menu":"Usa el menú 👇","pay_info":"💳 Transferir a Vodafone Cash","free_admin":"👑 Eres el desarrollador, todo gratis.","choose":"Elige tu idioma 🌍","tools_title":"🛠 Herramientas","more_title":"➕ Más"},
-"de": {"menu":"Hauptmenü 👇","tools":"🛠 Tools","video":"🎬 AI Videos","protect":"🛡 Handy-Schutz","lessons":"📚 Schutz-Lektionen","pubg":"🎮 PUBG Aufladen","all":"👑 Voll-Abo","more":"➕ Mehr","services":"🛠 Dienste","channel":"📢 Mein Kanal","pay":"💳 Zahlung","admin":"👑 Admin Panel","back":"🔙 Zurück","use_menu":"Benutze das Menü 👇","pay_info":"💳 Überweisung an Vodafone Cash","free_admin":"👑 Du bist der Entwickler, alles kostenlos.","choose":"Wähle deine Sprache 🌍","tools_title":"🛠 Tools","more_title":"➕ Mehr"},
-"it": {"menu":"Menu Principale 👇","tools":"🛠 Strumenti","video":"🎬 Video AI","protect":"🛡 Protezione Telefono","lessons":"📚 Lezioni","pubg":"🎮 Ricarica PUBG","all":"👑 Abbonamento Completo","more":"➕ Altro","services":"🛠 Servizi","channel":"📢 Il Mio Canale","pay":"💳 Pagamento","admin":"👑 Pannello Admin","back":"🔙 Indietro","use_menu":"Usa il menu 👇","pay_info":"💳 Trasferisci a Vodafone Cash","free_admin":"👑 Sei lo sviluppatore, tutto gratis.","choose":"Scegli la tua lingua 🌍","tools_title":"🛠 Strumenti","more_title":"➕ Altro"},
-"pt": {"menu":"Menu Principal 👇","tools":"🛠 Ferramentas","video":"🎬 Vídeos AI","protect":"🛡 Proteção Celular","lessons":"📚 Aulas","pubg":"🎮 Recarga PUBG","all":"👑 Assinatura Completa","more":"➕ Mais","services":"🛠 Serviços","channel":"📢 Meu Canal","pay":"💳 Pagamento","admin":"👑 Painel Admin","back":"🔙 Voltar","use_menu":"Use o menu 👇","pay_info":"💳 Transferir para Vodafone Cash","free_admin":"👑 Você é o desenvolvedor, tudo grátis.","choose":"Escolha seu idioma 🌍","tools_title":"🛠 Ferramentas","more_title":"➕ Mais"},
-"ru": {"menu":"Главное Меню 👇","tools":"🛠 Инструменты","video":"🎬 AI Видео","protect":"🛡 Защита Телефона","lessons":"📚 Уроки Защиты","pubg":"🎮 Пополнение PUBG","all":"👑 Полная Подписка","more":"➕ Ещё","services":"🛠 Сервисы","channel":"📢 Мой Канал","pay":"💳 Оплата","admin":"👑 Панель Админа","back":"🔙 Назад","use_menu":"Используйте меню 👇","pay_info":"💳 Перевод на Vodafone Cash","free_admin":"👑 Ты разработчик, всё бесплатно.","choose":"Выберите язык 🌍","tools_title":"🛠 Инструменты","more_title":"➕ Ещё"},
-"tr": {"menu":"Ana Menü 👇","tools":"🛠 Araçlar","video":"🎬 AI Videolar","protect":"🛡 Telefon Koruma","lessons":"📚 Koruma Dersleri","pubg":"🎮 PUBG Yükleme","all":"👑 Tam Abonelik","more":"➕ Daha Fazla","services":"🛠 Hizmetler","channel":"📢 Kanalım","pay":"💳 Ödeme","admin":"👑 Yönetici Paneli","back":"🔙 Geri","use_menu":"Menüyü kullan 👇","pay_info":"💳 Vodafone Cash'e transfer","free_admin":"👑 Sen geliştiricisin, her şey bedava.","choose":"Dilini seç 🌍","tools_title":"🛠 Araçlar","more_title":"➕ Daha Fazla"},
-"zh": {"menu":"主菜单 👇","tools":"🛠 工具","video":"🎬 AI 视频","protect":"🛡 手机保护","lessons":"📚 保护课程","pubg":"🎮 PUBG 充值","all":"👑 完整订阅","more":"➕ 更多","services":"🛠 服务","channel":"📢 我的频道","pay":"💳 付款","admin":"👑 管理面板","back":"🔙 返回","use_menu":"使用菜单 👇","pay_info":"💳 转账到 Vodafone Cash","free_admin":"👑 你是开发者，全部免费。","choose":"选择你的语言 🌍","tools_title":"🛠 工具","more_title":"➕ 更多"},
+"ar": {"menu":"القائمة الرئيسية 👇","tools":"🛠 الأدوات","video":"🎬 فيديوهات AI","protect":"🛡 حماية الهاتف","lessons":"📚 دروس الحماية","pubg":"🎮 شحن بابجي","all":"👑 اشتراك شامل","more":"➕ المزيد","services":"🛠 خدمات","channel":"📢 قناتي","pay":"💳 طريقة الدفع","admin":"👑 لوحة المطور","back":"🔙 رجوع","use_menu":"استخدم القائمة 👇","choose":"اختر لغتك 🌍",
+"short":"🔗 اختصار رابط","count":"🔢 عداد","trans":"🌐 ترجمة","repeat":"🔁 تكرار كلام","v2a":"🎵 تحويل فيديو لصوت","qr":"📷 QR","live":"🌍 ترجمة مباشرة","extract":"📥 استخراج فيديو سوشيال","check":"🔍 فحص رابط","calc":"🧮 آلة حاسبة",
+"decor":"✨ زخرفة","tts":"🔊 تحويل النص لصوت","pass":"🔑 كلمات سر","img":"🖼 صور AI","html":"🧩 فك HTML","analyze":"🔎 تحليل صور",
+"lessons_title":"📚 دروس الحماية:","protect_title":"🛡 حماية هاتفك:","pubg_title":"🎮 شحن بابجي\nاختر الباقة:","video_desc":"🎬 اكتب وصف الفيديو","video_left":"المجاني اللي فاضل لك:","video_done":"🎬 خلصت الـ 5 فيديوهات المجانية.",
+"send_text":"ابعت النص:","send_link":"ابعت الرابط:","send_words":"ابعت الكلام:","send_calc":"ابعت العملية زي 5*3+2:","send_video":"ابعت الفيديو:","send_tt":"ابعت رابط تيك توك:","send_yt":"ابعت رابط يوتيوب:","send_fb":"ابعت رابط فيسبوك:","send_ig":"ابعت رابط إنستجرام:","send_img":"اكتب وصف الصورة:","send_photo":"ابعت الصورة:","send_html":"ابعت كود HTML:",
+"extract_title":"📥 مرحباً بك في أداة تحميل الفيديوهات\nيمكنك تحميل الفيديو بدون علامة مائية بكل سهولة.\n\n👇 اختر المنصة التي تريد التحميل منها في الأسفل، ثم أرسل الرابط.\n\nبوت المطور عبدو 👑","tt":"🎵 تيك توك (TikTok)","ig":"📸 إنستقرام (Instagram)","fb":"📘 فيسبوك (Facebook)","yt":"🎬 يوتيوب (YouTube)","back_list":"⬅️ رجوع للقائمة",
+"pay_info":"💳 حول على فودافون كاش","free_admin":"👑 انت المطور، كل حاجة ببلاش.","locked":"🔒 مقفولة بـ","egp":"جنيه","back_tools":"🔙 رجوع"},
+"en": {"menu":"Main Menu 👇","tools":"🛠 Tools","video":"🎬 AI Videos","protect":"🛡 Phone Protection","lessons":"📚 Protection Lessons","pubg":"🎮 PUBG Charge","all":"👑 Full Subscription","more":"➕ More","services":"🛠 Services","channel":"📢 My Channel","pay":"💳 Payment","admin":"👑 Admin Panel","back":"🔙 Back","use_menu":"Use the menu 👇","choose":"Choose your language 🌍",
+"short":"🔗 Short Link","count":"🔢 Counter","trans":"🌐 Translate","repeat":"🔁 Repeat Text","v2a":"🎵 Video to Audio","qr":"📷 QR","live":"🌍 Live Translate","extract":"📥 Download Social Video","check":"🔍 Check Link","calc":"🧮 Calculator",
+"decor":"✨ Decoration","tts":"🔊 Text to Speech","pass":"🔑 Passwords","img":"🖼 AI Images","html":"🧩 Decode HTML","analyze":"🔎 Analyze Image",
+"lessons_title":"📚 Protection Lessons:","protect_title":"🛡 Protect your phone:","pubg_title":"🎮 PUBG Charge\nChoose package:","video_desc":"🎬 Write video description","video_left":"Free left for you:","video_done":"🎬 Your 5 free videos are done.",
+"send_text":"Send text:","send_link":"Send link:","send_words":"Send words:","send_calc":"Send operation like 5*3+2:","send_video":"Send video:","send_tt":"Send TikTok link:","send_yt":"Send YouTube link:","send_fb":"Send Facebook link:","send_ig":"Send Instagram link:","send_img":"Write image description:","send_photo":"Send photo:","send_html":"Send HTML code:",
+"extract_title":"📥 Welcome to Video Downloader\nYou can download video without watermark easily.\n\n👇 Choose platform below, then send link.\n\nAbdo Developer Bot 👑","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Back to List",
+"pay_info":"💳 Transfer to Vodafone Cash","free_admin":"👑 You are the developer, everything free.","locked":"🔒 Locked for","egp":"EGP","back_tools":"🔙 Back"},
+"fr": {"menu":"Menu Principal 👇","tools":"🛠 Outils","video":"🎬 Vidéos AI","protect":"🛡 Protection Téléphone","lessons":"📚 Leçons","pubg":"🎮 Recharge PUBG","all":"👑 Abonnement Complet","more":"➕ Plus","services":"🛠 Services","channel":"📢 Ma Chaîne","pay":"💳 Paiement","admin":"👑 Panneau Admin","back":"🔙 Retour","use_menu":"Utilisez le menu 👇","choose":"Choisissez votre langue 🌍",
+"short":"🔗 Raccourcir Lien","count":"🔢 Compteur","trans":"🌐 Traduire","repeat":"🔁 Répéter","v2a":"🎵 Vidéo en Audio","qr":"📷 QR","live":"🌍 Traduction Directe","extract":"📥 Télécharger Vidéo","check":"🔍 Vérifier Lien","calc":"🧮 Calculatrice",
+"decor":"✨ Décoration","tts":"🔊 Texte en Voix","pass":"🔑 Mots de passe","img":"🖼 Images AI","html":"🧩 Décoder HTML","analyze":"🔎 Analyser Image",
+"lessons_title":"📚 Leçons de Protection:","protect_title":"🛡 Protégez votre téléphone:","pubg_title":"🎮 Recharge PUBG\nChoisissez:","video_desc":"🎬 Écrivez description vidéo","video_left":"Gratuits restants:","video_done":"🎬 Vos 5 vidéos gratuites sont finies.",
+"send_text":"Envoyez texte:","send_link":"Envoyez lien:","send_words":"Envoyez mots:","send_calc":"Envoyez opération comme 5*3+2:","send_video":"Envoyez vidéo:","send_tt":"Envoyez lien TikTok:","send_yt":"Envoyez lien YouTube:","send_fb":"Envoyez lien Facebook:","send_ig":"Envoyez lien Instagram:","send_img":"Écrivez description image:","send_photo":"Envoyez photo:","send_html":"Envoyez code HTML:",
+"extract_title":"📥 Bienvenue - Téléchargeur Vidéo\nTéléchargez sans filigrane facilement.\n\n👇 Choisissez plateforme, puis envoyez lien.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Retour",
+"pay_info":"💳 Transfert Vodafone Cash","free_admin":"👑 Tu es développeur, tout gratuit.","locked":"🔒 Verrouillé pour","egp":"EGP","back_tools":"🔙 Retour"},
+"es": {"menu":"Menú Principal 👇","tools":"🛠 Herramientas","video":"🎬 Videos AI","protect":"🛡 Protección Teléfono","lessons":"📚 Lecciones","pubg":"🎮 Recarga PUBG","all":"👑 Suscripción Completa","more":"➕ Más","services":"🛠 Servicios","channel":"📢 Mi Canal","pay":"💳 Pago","admin":"👑 Panel Admin","back":"🔙 Atrás","use_menu":"Usa el menú 👇","choose":"Elige tu idioma 🌍",
+"short":"🔗 Acortar Enlace","count":"🔢 Contador","trans":"🌐 Traducir","repeat":"🔁 Repetir","v2a":"🎵 Video a Audio","qr":"📷 QR","live":"🌍 Traducción en Vivo","extract":"📥 Descargar Video","check":"🔍 Revisar Enlace","calc":"🧮 Calculadora",
+"decor":"✨ Decoración","tts":"🔊 Texto a Voz","pass":"🔑 Contraseñas","img":"🖼 Imágenes AI","html":"🧩 Decodificar HTML","analyze":"🔎 Analizar Imagen",
+"lessons_title":"📚 Lecciones de Protección:","protect_title":"🛡 Protege tu teléfono:","pubg_title":"🎮 Recarga PUBG\nElige paquete:","video_desc":"🎬 Escribe descripción del video","video_left":"Gratis restantes:","video_done":"🎬 Tus 5 videos gratis terminaron.",
+"send_text":"Envía texto:","send_link":"Envía enlace:","send_words":"Envía palabras:","send_calc":"Envía operación como 5*3+2:","send_video":"Envía video:","send_tt":"Envía enlace TikTok:","send_yt":"Envía enlace YouTube:","send_fb":"Envía enlace Facebook:","send_ig":"Envía enlace Instagram:","send_img":"Escribe descripción imagen:","send_photo":"Envía foto:","send_html":"Envía código HTML:",
+"extract_title":"📥 Bienvenido - Descargador de Videos\nDescarga sin marca de agua fácil.\n\n👇 Elige plataforma, luego envía enlace.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Volver",
+"pay_info":"💳 Transferir a Vodafone Cash","free_admin":"👑 Eres desarrollador, todo gratis.","locked":"🔒 Bloqueado por","egp":"EGP","back_tools":"🔙 Atrás"},
+"de": {"menu":"Hauptmenü 👇","tools":"🛠 Tools","video":"🎬 AI Videos","protect":"🛡 Handy-Schutz","lessons":"📚 Schutz-Lektionen","pubg":"🎮 PUBG Aufladen","all":"👑 Voll-Abo","more":"➕ Mehr","services":"🛠 Dienste","channel":"📢 Mein Kanal","pay":"💳 Zahlung","admin":"👑 Admin Panel","back":"🔙 Zurück","use_menu":"Benutze das Menü 👇","choose":"Wähle deine Sprache 🌍",
+"short":"🔗 Link Kürzen","count":"🔢 Zähler","trans":"🌐 Übersetzen","repeat":"🔁 Wiederholen","v2a":"🎵 Video zu Audio","qr":"📷 QR","live":"🌍 Live Übersetzung","extract":"📥 Video Herunterladen","check":"🔍 Link Prüfen","calc":"🧮 Rechner",
+"decor":"✨ Dekoration","tts":"🔊 Text zu Sprache","pass":"🔑 Passwörter","img":"🖼 AI Bilder","html":"🧩 HTML Dekodieren","analyze":"🔎 Bild Analysieren",
+"lessons_title":"📚 Schutz-Lektionen:","protect_title":"🛡 Schütze dein Handy:","pubg_title":"🎮 PUBG Aufladen\nWähle Paket:","video_desc":"🎬 Video Beschreibung schreiben","video_left":"Kostenlos übrig:","video_done":"🎬 Deine 5 kostenlosen Videos sind fertig.",
+"send_text":"Text senden:","send_link":"Link senden:","send_words":"Wörter senden:","send_calc":"Rechnung senden wie 5*3+2:","send_video":"Video senden:","send_tt":"TikTok Link senden:","send_yt":"YouTube Link senden:","send_fb":"Facebook Link senden:","send_ig":"Instagram Link senden:","send_img":"Bild Beschreibung schreiben:","send_photo":"Foto senden:","send_html":"HTML Code senden:",
+"extract_title":"📥 Willkommen - Video Downloader\nLade Video ohne Wasserzeichen herunter.\n\n👇 Wähle Plattform, dann Link senden.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Zurück",
+"pay_info":"💳 Überweisung an Vodafone Cash","free_admin":"👑 Du bist Entwickler, alles kostenlos.","locked":"🔒 Gesperrt für","egp":"EGP","back_tools":"🔙 Zurück"},
+"it": {"menu":"Menu Principale 👇","tools":"🛠 Strumenti","video":"🎬 Video AI","protect":"🛡 Protezione Telefono","lessons":"📚 Lezioni","pubg":"🎮 Ricarica PUBG","all":"👑 Abbonamento Completo","more":"➕ Altro","services":"🛠 Servizi","channel":"📢 Il Mio Canale","pay":"💳 Pagamento","admin":"👑 Pannello Admin","back":"🔙 Indietro","use_menu":"Usa il menu 👇","choose":"Scegli la tua lingua 🌍",
+"short":"🔗 Accorcia Link","count":"🔢 Contatore","trans":"🌐 Traduci","repeat":"🔁 Ripeti","v2a":"🎵 Video in Audio","qr":"📷 QR","live":"🌍 Traduzione Live","extract":"📥 Scarica Video","check":"🔍 Controlla Link","calc":"🧮 Calcolatrice",
+"decor":"✨ Decorazione","tts":"🔊 Testo in Voce","pass":"🔑 Password","img":"🖼 Immagini AI","html":"🧩 Decodifica HTML","analyze":"🔎 Analizza Immagine",
+"lessons_title":"📚 Lezioni di Protezione:","protect_title":"🛡 Proteggi il tuo telefono:","pubg_title":"🎮 Ricarica PUBG\nScegli pacchetto:","video_desc":"🎬 Scrivi descrizione video","video_left":"Gratis rimasti:","video_done":"🎬 I tuoi 5 video gratis sono finiti.",
+"send_text":"Invia testo:","send_link":"Invia link:","send_words":"Invia parole:","send_calc":"Invia operazione come 5*3+2:","send_video":"Invia video:","send_tt":"Invia link TikTok:","send_yt":"Invia link YouTube:","send_fb":"Invia link Facebook:","send_ig":"Invia link Instagram:","send_img":"Scrivi descrizione immagine:","send_photo":"Invia foto:","send_html":"Invia codice HTML:",
+"extract_title":"📥 Benvenuto - Scarica Video\nScarica senza filigrana facilmente.\n\n👇 Scegli piattaforma, poi invia link.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Indietro",
+"pay_info":"💳 Trasferisci a Vodafone Cash","free_admin":"👑 Sei sviluppatore, tutto gratis.","locked":"🔒 Bloccato per","egp":"EGP","back_tools":"🔙 Indietro"},
+"pt": {"menu":"Menu Principal 👇","tools":"🛠 Ferramentas","video":"🎬 Vídeos AI","protect":"🛡 Proteção Celular","lessons":"📚 Aulas","pubg":"🎮 Recarga PUBG","all":"👑 Assinatura Completa","more":"➕ Mais","services":"🛠 Serviços","channel":"📢 Meu Canal","pay":"💳 Pagamento","admin":"👑 Painel Admin","back":"🔙 Voltar","use_menu":"Use o menu 👇","choose":"Escolha seu idioma 🌍",
+"short":"🔗 Encurtar Link","count":"🔢 Contador","trans":"🌐 Traduzir","repeat":"🔁 Repetir","v2a":"🎵 Vídeo para Áudio","qr":"📷 QR","live":"🌍 Tradução ao Vivo","extract":"📥 Baixar Vídeo","check":"🔍 Verificar Link","calc":"🧮 Calculadora",
+"decor":"✨ Decoração","tts":"🔊 Texto para Voz","pass":"🔑 Senhas","img":"🖼 Imagens AI","html":"🧩 Decodificar HTML","analyze":"🔎 Analisar Imagem",
+"lessons_title":"📚 Aulas de Proteção:","protect_title":"🛡 Proteja seu celular:","pubg_title":"🎮 Recarga PUBG\nEscolha pacote:","video_desc":"🎬 Escreva descrição do vídeo","video_left":"Grátis restantes:","video_done":"🎬 Seus 5 vídeos grátis acabaram.",
+"send_text":"Envie texto:","send_link":"Envie link:","send_words":"Envie palavras:","send_calc":"Envie operação como 5*3+2:","send_video":"Envie vídeo:","send_tt":"Envie link TikTok:","send_yt":"Envie link YouTube:","send_fb":"Envie link Facebook:","send_ig":"Envie link Instagram:","send_img":"Escreva descrição imagem:","send_photo":"Envie foto:","send_html":"Envie código HTML:",
+"extract_title":"📥 Bem-vindo - Baixador de Vídeo\nBaixe sem marca d'água fácil.\n\n👇 Escolha plataforma, depois envie link.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Voltar",
+"pay_info":"💳 Transferir para Vodafone Cash","free_admin":"👑 Você é desenvolvedor, tudo grátis.","locked":"🔒 Bloqueado por","egp":"EGP","back_tools":"🔙 Voltar"},
+"ru": {"menu":"Главное Меню 👇","tools":"🛠 Инструменты","video":"🎬 AI Видео","protect":"🛡 Защита Телефона","lessons":"📚 Уроки Защиты","pubg":"🎮 Пополнение PUBG","all":"👑 Полная Подписка","more":"➕ Ещё","services":"🛠 Сервисы","channel":"📢 Мой Канал","pay":"💳 Оплата","admin":"👑 Панель Админа","back":"🔙 Назад","use_menu":"Используйте меню 👇","choose":"Выберите язык 🌍",
+"short":"🔗 Сократить Ссылку","count":"🔢 Счётчик","trans":"🌐 Перевести","repeat":"🔁 Повторить","v2a":"🎵 Видео в Аудио","qr":"📷 QR","live":"🌍 Живой Перевод","extract":"📥 Скачать Видео","check":"🔍 Проверить Ссылку","calc":"🧮 Калькулятор",
+"decor":"✨ Украшение","tts":"🔊 Текст в Голос","pass":"🔑 Пароли","img":"🖼 AI Картинки","html":"🧩 Декодировать HTML","analyze":"🔎 Анализ Фото",
+"lessons_title":"📚 Уроки Защиты:","protect_title":"🛡 Защити телефон:","pubg_title":"🎮 Пополнение PUBG\nВыбери пакет:","video_desc":"🎬 Напиши описание видео","video_left":"Бесплатно осталось:","video_done":"🎬 Твои 5 бесплатных видео закончились.",
+"send_text":"Отправь текст:","send_link":"Отправь ссылку:","send_words":"Отправь слова:","send_calc":"Отправь пример как 5*3+2:","send_video":"Отправь видео:","send_tt":"Отправь ссылку TikTok:","send_yt":"Отправь ссылку YouTube:","send_fb":"Отправь ссылку Facebook:","send_ig":"Отправь ссылку Instagram:","send_img":"Напиши описание картинки:","send_photo":"Отправь фото:","send_html":"Отправь HTML код:",
+"extract_title":"📥 Добро пожаловать - Скачивание Видео\nСкачивай без водяного знака легко.\n\n👇 Выбери платформу, потом отправь ссылку.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Назад",
+"pay_info":"💳 Перевод на Vodafone Cash","free_admin":"👑 Ты разработчик, всё бесплатно.","locked":"🔒 Заблокировано за","egp":"EGP","back_tools":"🔙 Назад"},
+"tr": {"menu":"Ana Menü 👇","tools":"🛠 Araçlar","video":"🎬 AI Videolar","protect":"🛡 Telefon Koruma","lessons":"📚 Koruma Dersleri","pubg":"🎮 PUBG Yükleme","all":"👑 Tam Abonelik","more":"➕ Daha Fazla","services":"🛠 Hizmetler","channel":"📢 Kanalım","pay":"💳 Ödeme","admin":"👑 Yönetici Paneli","back":"🔙 Geri","use_menu":"Menüyü kullan 👇","choose":"Dilini seç 🌍",
+"short":"🔗 Link Kısalt","count":"🔢 Sayaç","trans":"🌐 Çevir","repeat":"🔁 Tekrarla","v2a":"🎵 Video Ses","qr":"📷 QR","live":"🌍 Canlı Çeviri","extract":"📥 Video İndir","check":"🔍 Link Kontrol","calc":"🧮 Hesap Makinesi",
+"decor":"✨ Süsleme","tts":"🔊 Metin Ses","pass":"🔑 Şifreler","img":"🖼 AI Resimler","html":"🧩 HTML Çöz","analyze":"🔎 Resim Analiz",
+"lessons_title":"📚 Koruma Dersleri:","protect_title":"🛡 Telefonunu Koru:","pubg_title":"🎮 PUBG Yükleme\nPaket seç:","video_desc":"🎬 Video açıklaması yaz","video_left":"Bedava kalan:","video_done":"🎬 5 bedava videon bitti.",
+"send_text":"Metin gönder:","send_link":"Link gönder:","send_words":"Kelime gönder:","send_calc":"İşlem gönder 5*3+2 gibi:","send_video":"Video gönder:","send_tt":"TikTok linki gönder:","send_yt":"YouTube linki gönder:","send_fb":"Facebook linki gönder:","send_ig":"Instagram linki gönder:","send_img":"Resim açıklaması yaz:","send_photo":"Fotoğraf gönder:","send_html":"HTML kodu gönder:",
+"extract_title":"📥 Video İndiriciye Hoş Geldin\nFiligran olmadan kolayca indir.\n\n👇 Platform seç, sonra link gönder.","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ Geri",
+"pay_info":"💳 Vodafone Cash'e transfer","free_admin":"👑 Sen geliştiricisin, her şey bedava.","locked":"🔒 Kilitli","egp":"EGP","back_tools":"🔙 Geri"},
+"zh": {"menu":"主菜单 👇","tools":"🛠 工具","video":"🎬 AI 视频","protect":"🛡 手机保护","lessons":"📚 保护课程","pubg":"🎮 PUBG 充值","all":"👑 完整订阅","more":"➕ 更多","services":"🛠 服务","channel":"📢 我的频道","pay":"💳 付款","admin":"👑 管理面板","back":"🔙 返回","use_menu":"使用菜单 👇","choose":"选择你的语言 🌍",
+"short":"🔗 缩短链接","count":"🔢 计数器","trans":"🌐 翻译","repeat":"🔁 重复","v2a":"🎵 视频转音频","qr":"📷 二维码","live":"🌍 实时翻译","extract":"📥 下载社交视频","check":"🔍 检查链接","calc":"🧮 计算器",
+"decor":"✨ 装饰","tts":"🔊 文本转语音","pass":"🔑 密码","img":"🖼 AI 图片","html":"🧩 解码 HTML","analyze":"🔎 分析图片",
+"lessons_title":"📚 保护课程：","protect_title":"🛡 保护你的手机：","pubg_title":"🎮 PUBG 充值\n选择套餐：","video_desc":"🎬 写视频描述","video_left":"剩余免费：","video_done":"🎬 你的5个免费视频用完了。",
+"send_text":"发送文本：","send_link":"发送链接：","send_words":"发送词语：","send_calc":"发送算式如 5*3+2：","send_video":"发送视频：","send_tt":"发送 TikTok 链接：","send_yt":"发送 YouTube 链接：","send_fb":"发送 Facebook 链接：","send_ig":"发送 Instagram 链接：","send_img":"写图片描述：","send_photo":"发送照片：","send_html":"发送 HTML 代码：",
+"extract_title":"📥 欢迎使用视频下载器\n轻松下载无水印视频。\n\n👇 选择平台，然后发送链接。","tt":"🎵 TikTok","ig":"📸 Instagram","fb":"📘 Facebook","yt":"🎬 YouTube","back_list":"⬅️ 返回列表",
+"pay_info":"💳 转账到 Vodafone Cash","free_admin":"👑 你是开发者，全部免费。","locked":"🔒 锁定","egp":"EGP","back_tools":"🔙 返回"},
 }
-def T(c, k):
-    lang = LANG.get(c, "ar")
-    return TR.get(lang, TR["ar"]).get(k, TR["ar"].get(k, k))
+def T(c,k):
+    lang=LANG.get(c,"ar")
+    return TR.get(lang,TR["ar"]).get(k,TR["ar"].get(k,k))
 def lang_kb():
-    return [[("🌐 "+LANG_NAMES[i], f"lang_{i}"), ("🌐 "+LANG_NAMES[i+1], f"lang_{i+1}")] for i in range(0, 10, 2)]
+    return [[("🌐 "+LANG_NAMES[i],f"lang_{i}"),("🌐 "+LANG_NAMES[i+1],f"lang_{i+1}")] for i in range(0,10,2)]
 
 PACKS=[("60 UC",60),("325 UC",275),("660 UC",560),("1800 UC",1370),("3850 UC",2730),("8100 UC",5375),("شحن السيزون LV1-50",335),("شحن السيزون LV1-100",670)]
 LESSONS=["كلمة سر قوية","التحقق بخطوتين","متدوسش على روابط مجهولة","حدّث تليفونك","راجع أذونات التطبيقات","اقفل الجلسات الغريبة","اعمل نسخة احتياطية","متشاركش أكواد التحقق","اتأكد من اسم الموقع قبل الدفع","فعّل قفل الشاشة والبصمة"]
@@ -56,22 +116,22 @@ def bot_name():
 def main(c,mid=None):
  custom=[[(n,cb)] for cb,(n,r) in CUSTOM_BUTTONS.items()]
  if c==ADMIN:kb=[[("🛠 الأدوات 👑","tools"),("🎬 فيديوهات AI 👑","video")],[("🛡 حماية الهاتف 👑","protect"),("📚 دروس الحماية 👑","lessons")],[("🎮 شحن بابجي 👑","pubg"),("👑 اشتراك شامل 👑","pay_all")],[("➕ المزيد 👑","more"),("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]+custom
- else:kb=[[(f"{T(c,'tools')} - 90 جنيه","tools"),(f"{T(c,'video')} - 5 مجانًا ثم 50 جنيه","video")],[(f"{T(c,'protect')} - 120 جنيه","protect"),(f"{T(c,'lessons')} - 100 جنيه","lessons")],[(T(c,'pubg'),"pubg"),(f"{T(c,'all')} - 350 جنيه","pay_all")],[(f"{T(c,'more')} - 50 جنيه","more")],[(T(c,'channel'),"channel"),(T(c,'pay'),"pay_info")]]+custom
+ else:kb=[[(f"{T(c,'tools')} - 90 {T(c,'egp')}","tools"),(f"{T(c,'video')} - 5 مجانًا ثم 50","video")],[(f"{T(c,'protect')} - 120","protect"),(f"{T(c,'lessons')} - 100","lessons")],[(T(c,'pubg'),"pubg"),(f"{T(c,'all')} - 350","pay_all")],[(f"{T(c,'more')} - 50","more")],[(T(c,'channel'),"channel"),(T(c,'pay'),"pay_info")]]+custom
  if mid:edit(c,mid,T(c,'menu'),kb)
  else:send(c,T(c,'menu'),kb)
 def pay(c,price,w):
  if c==ADMIN:UNLOCK.add((c,w));send(c,"👑 ببلاش للمطور، اتفتحت ✅");main(c);return
- ST[c]=("pay_order",w,False,"");send(c,f"🔒 مقفولة بـ {price} جنيه\n💳 حول على فودافون كاش: {PAY_NUM}\nالاسم: {PAY_NAME}\nوبعد التحويل ابعت:\n1) اسكرين التحويل 📸\n2) الرقم اللي انت محول منه 📱\nبأي ترتيب.",[[("🔙 رجوع","back")]])
+ ST[c]=("pay_order",w,False,"");send(c,f"{T(c,'locked')} {price} {T(c,'egp')}\n💳 حول على فودافون كاش: {PAY_NUM}\nالاسم: {PAY_NAME}\nوبعد التحويل ابعت:\n1) اسكرين التحويل 📸\n2) الرقم اللي انت محول منه 📱\nبأي ترتيب.",[[(T(c,'back'),"back")]])
 def locked(c,w,price):
  if c==ADMIN or (c,w) in UNLOCK or (c,"all") in UNLOCK:return False
  pay(c,price,w);return True
 def tools(c,mid=None):
  if not locked(c,"tools",90):
-  t=T(c,'tools_title');k=[[("🔗 اختصار رابط","t_short"),("🔢 عداد","t_count")],[("🌐 ترجمة","t_trans"),("🔁 تكرار كلام","t_repeat")],[("🎵 تحويل فيديو لصوت","t_v2a"),("📷 QR","t_qr")],[("🌍 ترجمة مباشرة","t_live"),("📥 استخراج فيديو سوشيال","t_extract")],[("🔍 فحص رابط","t_check"),("🧮 آلة حاسبة","t_calc")],[(T(c,'back'),"back")]]
+  t=T(c,'tools');k=[[(T(c,'short'),"t_short"),(T(c,'count'),"t_count")],[(T(c,'trans'),"t_trans"),(T(c,'repeat'),"t_repeat")],[(T(c,'v2a'),"t_v2a"),(T(c,'qr'),"t_qr")],[(T(c,'live'),"t_live"),(T(c,'extract'),"t_extract")],[(T(c,'check'),"t_check"),(T(c,'calc'),"t_calc")],[(T(c,'back'),"back")]]
   edit(c,mid,t,k) if mid else send(c,t,k)
 def more(c,mid=None):
  if not locked(c,"more",50):
-  t=T(c,'more_title');k=[[("✨ زخرفة","m_decor"),("🔊 تحويل النص لصوت","m_tts")],[("🔑 كلمات سر","m_pass"),("🖼 صور AI","m_img")],[("🧩 فك HTML","m_html"),("🔎 تحليل صور","m_analyze")],[(T(c,'back'),"back")]]
+  t=T(c,'more');k=[[(T(c,'decor'),"m_decor"),(T(c,'tts'),"m_tts")],[(T(c,'pass'),"m_pass"),(T(c,'img'),"m_img")],[(T(c,'html'),"m_html"),(T(c,'analyze'),"m_analyze")],[(T(c,'back'),"back")]]
   edit(c,mid,t,k) if mid else send(c,t,k)
 def trans(t):
  pair="ar|en" if re.search(r"[\u0600-\u06FF]",t) else "en|ar"
@@ -149,7 +209,6 @@ def handle_tasks(u):
   if not joined(uid):send(c,"اشترك في القناة الأول 👇\nhttps://t.me/"+CHANNEL[1:],[[("✅ تحقق","check_join")]]);return
   if uid not in TIKTOK_FOLLOWERS and uid!=ADMIN:send(c,"تابعني على تيك توك الأول 👇\n"+TIKTOK_URL+"\n\nاعمل متابعة وبعدين دوس تحقق.",[[("🎵 تابعني على تيك توك","tiktok_link"),("✅ أنا عملت متابعة","tiktok_done")]]);return
   send(c,T(c,'choose'),lang_kb());return
- # --- إصلاح اللغات: حفظ اللغة ---
  if d.startswith("lang_"):
   try: idx=int(d.replace("lang_",""))
   except: idx=0
@@ -177,19 +236,19 @@ def handle_tasks(u):
  if d=="self_test" and uid==ADMIN:self_test(c);return
  if d=="broadcast" and uid==ADMIN:ST[c]="broadcast";send(c,"ابعت الرسالة:");return
  if d=="channel":edit(c,mid,"https://t.me/"+CHANNEL[1:],[[(T(c,'back'),"back")]]);return
- if d=="pay_info":edit(c,mid,T(c,'free_admin') if uid==ADMIN else f"💳 حول على فودافون كاش {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[(T(c,'back'),"back")]]);return
+ if d=="pay_info":edit(c,mid,T(c,'free_admin') if uid==ADMIN else f"{T(c,'pay_info')} {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[(T(c,'back'),"back")]]);return
  if d=="pay_all":pay(c,350,"all");return
  if d=="tools":tools(c,mid);return
  if d=="more":more(c,mid);return
  if d=="lessons":
-  if not locked(c,"lessons",100):edit(c,mid,"📚 دروس الحماية:\n"+"\n".join(f"{i+1}) {x}" for i,x in enumerate(LESSONS)),[[(T(c,'back'),"back")]])
+  if not locked(c,"lessons",100):edit(c,mid,T(c,'lessons_title')+"\n"+"\n".join(f"{i+1}) {x}" for i,x in enumerate(LESSONS)),[[(T(c,'back'),"back")]])
   return
  if d=="protect":
-  if not locked(c,"protect",120):edit(c,mid,"🛡 حماية هاتفك:\n1) https://myaccount.google.com/security-checkup\n2) فعّل التحقق بخطوتين\n3) قفل شاشة وبصمة\n4) حدّث التطبيقات\n5) راجع الجلسات المتصلة",[[(T(c,'back'),"back")]])
+  if not locked(c,"protect",120):edit(c,mid,T(c,'protect_title')+"\n1) https://myaccount.google.com/security-checkup\n2) فعّل التحقق بخطوتين\n3) قفل شاشة وبصمة\n4) حدّث التطبيقات\n5) راجع الجلسات المتصلة",[[(T(c,'back'),"back")]])
   return
  if d=="pubg":
-  kb=[[(f"{PACKS[i][0]} 👑" if uid==ADMIN else f"{PACKS[i][0]} - {PACKS[i][1]} جنيه",f"pubg_{i}"),(f"{PACKS[i+1][0]} 👑" if uid==ADMIN else f"{PACKS[i+1][0]} - {PACKS[i+1][1]} جنيه",f"pubg_{i+1}")] for i in range(0,len(PACKS),2)]
-  edit(c,mid,T(c,'pubg')+"\n"+T(c,'menu'),kb+[[(T(c,'back'),"back")]]);return
+  kb=[[(f"{PACKS[i][0]} 👑" if uid==ADMIN else f"{PACKS[i][0]} - {PACKS[i][1]} {T(c,'egp')}",f"pubg_{i}"),(f"{PACKS[i+1][0]} 👑" if uid==ADMIN else f"{PACKS[i+1][0]} - {PACKS[i+1][1]} {T(c,'egp')}",f"pubg_{i+1}")] for i in range(0,len(PACKS),2)]
+  edit(c,mid,T(c,'pubg_title'),kb+[[(T(c,'back'),"back")]]);return
  if d.startswith("pubg_"):
   n,p=PACKS[int(d[5:])]
   if uid==ADMIN:ST[c]=("pubg_order",n,p,"",True,"المطور 👑");send(c,f"👑 اخترت {n} ببلاش\nابعت آي دي اللاعب:")
@@ -197,16 +256,16 @@ def handle_tasks(u):
   return
  if d=="video":
   n=VID.get(uid,0)
-  if n>=5 and uid!=ADMIN and (uid,"video") not in UNLOCK and (uid,"all") not in UNLOCK:send(c,"🎬 خلصت الـ 5 فيديوهات المجانية.");pay(c,50,"video");return
-  ST[c]="video";edit(c,mid,f"🎬 اكتب وصف الفيديو\nالمجاني اللي فاضل لك: {max(0,5-n)} من 5" if uid!=ADMIN else "🎬 اكتب وصف الفيديو 👑",[[(T(c,'back'),"back")]]);return
+  if n>=5 and uid!=ADMIN and (uid,"video") not in UNLOCK and (uid,"all") not in UNLOCK:send(c,T(c,'video_done'));pay(c,50,"video");return
+  ST[c]="video";edit(c,mid,f"{T(c,'video_desc')}\n{T(c,'video_left')} {max(0,5-n)} من 5" if uid!=ADMIN else T(c,'video_desc')+" 👑",[[(T(c,'back'),"back")]]);return
  if d=="t_extract":
-  edit(c,mid,"📥 مرحباً بك في أداة تحميل الفيديوهات\nيمكنك تحميل الفيديو بدون علامة مائية بكل سهولة.\n\n👇 اختر المنصة التي تريد التحميل منها في الأسفل، ثم أرسل الرابط.\n\nبوت المطور عبدو 👑",[[("🎵 تيك توك (TikTok)","ex_tt")],[("📸 إنستقرام (Instagram)","ex_ig")],[("📘 فيسبوك (Facebook)","ex_fb")],[("🎬 يوتيوب (YouTube)","ex_yt")],[("⬅️ رجوع للقائمة","back_tools")]]);return
+  edit(c,mid,T(c,'extract_title'),[[(T(c,'tt'),"ex_tt")],[(T(c,'ig'),"ex_ig")],[(T(c,'fb'),"ex_fb")],[(T(c,'yt'),"ex_yt")],[(T(c,'back_list'),"back_tools")]]);return
  if d=="services" and uid==ADMIN:
   edit(c,mid,"🛠 خدمات المطور 👑\nاختر:",[[("➕ إضافة صديق بدون اشتراك","srv_add")],[("🚫 حظر مستخدم","srv_ban")],[("✅ إلغاء حظر مستخدم","srv_unban")],[("🔄 تجديد اشتراك مستخدم","srv_renew")],[("❌ إلغاء اشتراك مستخدم","srv_cancel")],[("⬅️ رجوع للقائمة","back")]]);return
  if d.startswith("srv_") and uid==ADMIN:
   delete(c,mid);ST[c]=("srv_wait",d);names={"srv_add":"إضافة صديق بدون اشتراك","srv_ban":"حظر مستخدم","srv_unban":"إلغاء حظر مستخدم","srv_cancel":"إلغاء اشتراك مستخدم","srv_renew":"تجديد اشتراك مستخدم"};send(c,f"هات يوزر المستخدم لـ {names[d]}:\nمثال: @abdo123\nأو ابعت الآي دي بتاعه.",[[("🔙 رجوع","back")]]);return
  if d=="m_pass":send(c,"🔑 "+''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(16)),[[(T(c,'back'),"back_more")]]);return
- prompts={"t_count":"ابعت النص:","t_short":"ابعت الرابط:","t_repeat":"ابعت الكلام:","t_trans":"ابعت النص:","t_live":"ابعت النص:","t_calc":"ابعت العملية زي 5*3+2:","t_check":"ابعت الرابط:","t_qr":"ابعت النص أو الرابط:","t_v2a":"ابعت الفيديو:","ex_tt":"ابعت رابط تيك توك:","ex_yt":"ابعت رابط يوتيوب:","ex_fb":"ابعت رابط فيسبوك:","ex_ig":"ابعت رابط إنستجرام:","m_tts":"ابعت النص:","m_decor":"ابعت النص:","m_img":"اكتب وصف الصورة:","m_analyze":"ابعت الصورة:","m_html":"ابعت كود HTML:"}
+ prompts={"t_count":T(c,'send_text'),"t_short":T(c,'send_link'),"t_repeat":T(c,'send_words'),"t_trans":T(c,'send_text'),"t_live":T(c,'send_text'),"t_calc":T(c,'send_calc'),"t_check":T(c,'send_link'),"t_qr":T(c,'send_text'),"t_v2a":T(c,'send_video'),"ex_tt":T(c,'send_tt'),"ex_yt":T(c,'send_yt'),"ex_fb":T(c,'send_fb'),"ex_ig":T(c,'send_ig'),"m_tts":T(c,'send_text'),"m_decor":T(c,'send_text'),"m_img":T(c,'send_img'),"m_analyze":T(c,'send_photo'),"m_html":T(c,'send_html')}
  if d in prompts:ST[c]=d;edit(c,mid,prompts[d],[[(T(c,'back'),"back_tools" if d[0] in "te" else "back_more")]]);return
  if text.startswith("/unlock") and uid==ADMIN:
   p=text.split()
