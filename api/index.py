@@ -25,26 +25,22 @@ def get(u):
  except Exception:return ""
 def member(ch,c):return (tg("getChatMember",{"chat_id":ch,"user_id":c}).get("result") or {}).get("status") in ("member","administrator","creator")
 def joined(c):return c==ADMIN or (member(CHANNEL,c) and (not GROUP or member(GROUP,c)))
-def is_unlocked(c,w):return c==ADMIN or (c,w) in UNLOCK or (c,"all") in UNLOCK
+def bot_name():
+ global BOT_USERNAME
+ if BOT_USERNAME:return BOT_USERNAME
+ BOT_USERNAME=(tg("getMe",{}).get("result") or {}).get("username","")
+ return BOT_USERNAME
 def main(c,mid=None):
  custom=[[(n,cb)] for cb,(n,r) in CUSTOM_BUTTONS.items()]
- if c==ADMIN:kb=[[("🛠 الأدوات 👑","tools"),("🎬 فيديوهات AI 👑","video")],[("🛡 حماية الهاتف 👑","protect"),("📚 دروس الحماية 👑","lessons")],[("🎮 شحن بابجي 👑","pubg"),("👑 اشتراك شامل 👑","pay_all")],[("➕ المزيد 👑","more"),("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("🩺 استشارات طبية","medical")],[("👑 لوحة المطور","admin")]]+custom
- else:
-  # السعر بيختفي لو اشترك، والزرار بيفتح على طول
-  t_tools="🛠 الأدوات ✅" if is_unlocked(c,"tools") else "🛠 الأدوات - 90 جنيه"
-  t_video="🎬 فيديوهات AI ✅" if is_unlocked(c,"video") else "🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه"
-  t_prot="🛡 حماية الهاتف ✅" if is_unlocked(c,"protect") else "🛡 حماية الهاتف - 120 جنيه"
-  t_less="📚 دروس الحماية ✅" if is_unlocked(c,"lessons") else "📚 دروس الحماية - 100 جنيه"
-  t_all="👑 اشتراك شامل ✅" if is_unlocked(c,"all") else "👑 اشتراك شامل - 350 جنيه"
-  t_more="➕ المزيد ✅" if is_unlocked(c,"more") else "➕ المزيد - 50 جنيه"
-  kb=[[(t_tools,"tools"),(t_video,"video")],[(t_prot,"protect"),(t_less,"lessons")],[("🎮 شحن بابجي","pubg"),(t_all,"pay_all")],[(t_more,"more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("🩺 استشارات طبية","medical")]]+custom
+ if c==ADMIN:kb=[[("🛠 الأدوات 👑","tools"),("🎬 فيديوهات AI 👑","video")],[("🛡 حماية الهاتف 👑","protect"),("📚 دروس الحماية 👑","lessons")],[("🎮 شحن بابجي 👑","pubg"),("👑 اشتراك شامل 👑","pay_all")],[("➕ المزيد 👑","more"),("🛠 خدمات 👑","services")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")],[("👑 لوحة المطور","admin")]]+custom
+ else:kb=[[("🛠 الأدوات - 90 جنيه","tools"),("🎬 فيديوهات AI - 5 مجانًا ثم 50 جنيه","video")],[("🛡 حماية الهاتف - 120 جنيه","protect"),("📚 دروس الحماية - 100 جنيه","lessons")],[("🎮 شحن بابجي","pubg"),("👑 اشتراك شامل - 350 جنيه","pay_all")],[("➕ المزيد - 50 جنيه","more")],[("📢 قناتي","channel"),("💳 طريقة الدفع","pay_info")]]+custom
  if mid:edit(c,mid,"القائمة الرئيسية 👇",kb)
  else:send(c,"القائمة الرئيسية 👇",kb)
 def pay(c,price,w):
  if c==ADMIN:UNLOCK.add((c,w));send(c,"👑 ببلاش للمطور، اتفتحت ✅");main(c);return
  ST[c]=("pay_order",w,False,"");send(c,f"🔒 مقفولة بـ {price} جنيه\n💳 حول على فودافون كاش: {PAY_NUM}\nالاسم: {PAY_NAME}\nوبعد التحويل ابعت:\n1) اسكرين التحويل 📸\n2) الرقم اللي انت محول منه 📱\nبأي ترتيب.",[[("🔙 رجوع","back")]])
 def locked(c,w,price):
- if is_unlocked(c,w):return False
+ if c==ADMIN or (c,w) in UNLOCK or (c,"all") in UNLOCK:return False
  pay(c,price,w);return True
 def tools(c,mid=None):
  if not locked(c,"tools",90):
@@ -73,24 +69,6 @@ def ai_reply(name,role,t):
   r=get(f"https://text.pollinations.ai/{q}"+(f"?model={m}" if m else "")).strip()
   if len(r)>2 and "error" not in r[:30].lower():return r.replace("انتي","انت").replace("المطورة","المطور").replace("صنعاني","صانعي")[:3500]
  return f"أنا {name}، معاك يا عبدو الملك 👑 ومش هقف خالص.\nسمعتك وفهمتك: {t}\nكمل كلامك وأنا معاك على طول."
-def medical_reply(t):
- # رد طبي عام من غير جرعة خالص - الجرعة عند الصيدلي
- low=t.lower()
- base="🩺 نور:\n"
- end="\n\n💊 روح للصيدلي وقوله: عايز الدوا ده، وخلي الصيدلي يكتبلك الجرعة المناسبة ليك.\n⚠️ دي معلومات عامة مش تشخيص نهائي، ولو الأعراض تقيلة أو مستمرة أو فيها حرارة عالية أو صعوبة تنفس أو ألم شديد، روح للدكتور على طول."
- if any(x in low for x in ["صداع","راسي","رأسي","دماغي"]):
-  return base+"اللي بتوصفه ده شكله صداع.\nممكن يكون من قلة نوم أو تعب أو جيوب أنفية أو ضغط.\nاشرب مية كتير، ارتاح في مكان هادي ومضلم، وحاول تنام.\nالصيدلي ممكن يديك مسكن للصداع زي باراسيتامول أو ايبوبروفين."+end
- if any(x in low for x in ["سخونية","حرارة","سخن"]):
-  return base+"السخونية دي معناها جسمك بيحارب حاجة.\nاشرب سوايل كتير، ارتاح، واعمل كمادات فاترة.\nالصيدلي ممكن يديك خافض حرارة زي باراسيتامول."+end
- if any(x in low for x in ["كحة","سعال"]):
-  return base+"الكحة دي ممكن تكون من برد أو حساسية أو التهاب.\nاشرب حاجات دافية زي ينسون، ومتشربش ساقع.\nالصيدلي ممكن يديك دوا كحة مناسب لنوع الكحة عندك."+end
- if any(x in low for x in ["برد","زكام","رشح","عطس"]):
-  return base+"ده شكله دور برد.\nارتاح، اشرب سوايل دافية كتير، وخليك بعيد عن الساقع.\nالصيدلي ممكن يديك دوا برد."+end
- if any(x in low for x in ["معدة","مغص","بطن","اسهال","إسهال","ترجيع","استفراغ"]):
-  return base+"ده شكله تعب في المعدة.\nاشرب مية كتير، وكل حاجات خفيفة، وابعد عن الأكل التقيل والحراق.\nالصيدلي ممكن يديك دوا للمعدة على حسب الأعراض."+end
- # لو عرض مش معروف، نور تسأل AI بتعليمات طبية عامة من غير جرعة
- ans=ai_reply("نور","مساعدة طبية عامة، بتدي معلومات عامة بس عن الأعراض، بتقول ممكن يكون ايه عموما، وبتقول اسم نوع الدوا من غير جرعة خالص، وبتقول لازم يروح للصيدلي ويخلي الصيدلي يكتبله الجرعة، ولازم يروح للدكتور لو الأعراض تقيلة أو مستمرة، وممنوع تشخص تشخيص نهائي وممنوع تقول جرعة",t)
- return base+ans+end
 def report(broken,fixed,now):
  r=f"🔧 تقرير إصلاح تلقائي\nكان بايظ: {broken}\nعدله بقى: {fixed}\nودلوقتي اشتغل بقى: {now}"
  REPORTS.append(r);ERRORS.append(broken)
@@ -121,7 +99,7 @@ def extract_video(c,url,q=""):
  if re.search(r"\.(mp4|mov|webm)(\?|$)",url,re.I):
   if tg("sendVideo",{"chat_id":c,"video":url,"caption":cap}).get("ok"):return
  send(c,"❌ معرفتش أحمل الفيديو ده، اتأكد إن اللينك صح وإن الفيديو مش خاص، وابعت تاني.")
- def handle_tasks(u):
+def handle_tasks(u):
  cq=u.get("callback_query") or {};msg=cq.get("message") or u.get("message") or {}
  c=(msg.get("chat") or {}).get("id");uid=(cq.get("from") or msg.get("from") or {}).get("id");mid=msg.get("message_id")
  if not c:return
@@ -132,23 +110,11 @@ def extract_video(c,url,q=""):
  if cq:tg("answerCallbackQuery",{"callback_query_id":cq["id"]})
  d=cq.get("data","");text=(msg.get("text") or "").strip()
  if text=="/id":send(c,f"الآي دي بتاعك: {c}");return
- # === تم - لازم تكون أول حاجة قبل نور ===
- if uid==ADMIN and text.strip() in ("تم","تم ✅","✅ تم","تمام","done"):
-  ST.pop(c,None)
+ if uid==ADMIN and text=="تم":
   if not ORDERS:send(c,"مفيش أوردر مستني يا مطور 👑");return
   o=ORDERS.pop(0)
-  if o[1]=="pubg":
-   send(o[0],"تمام يا برنس، الشحنة اتبعتت روح شيك ✅");send(c,f"✅ تم ببجي\nالأوردر: {o[2]}\nID: {o[0]}")
-  elif o[1]=="all":
-   UNLOCK.add((o[0],"all"));send(o[0],"تمام يا برنس، اشتراكك اتفتح ✅ كل الاشتراكات اتفتحت عندك، السعر اتشال من القايمة 👑");send(c,f"✅ تم فتح الشامل كله\nالأوردر: {o[2]}\nID: {o[0]}")
-  elif o[1]=="video":
-   UNLOCK.add((o[0],"video"));send(o[0],"تمام يا برنس، اشتراكك اتفتح ✅ الفيديوهات اتفتحت عندك");send(c,f"✅ تم فتح الفيديوهات\nID: {o[0]}")
-  else:
-   UNLOCK.add((o[0],o[1]));send(o[0],f"تمام يا برنس، اشتراكك اتفتح ✅ اشتراك {o[1]} اتفتح عندك، السعر اتشال والزرار هيشتغل معاك طبيعي 👑");send(c,f"✅ تم فتح {o[1]}\nالأوردر: {o[2]}\nID: {o[0]}")
-  # ابعتله القايمة الجديدة من غير سعر
-  try:main(o[0])
-  except Exception:pass
-  return
+  if o[1]!="pubg":UNLOCK.add((o[0],o[1]))
+  send(o[0],"تمام يا برنس، روح شيك ✅");send(c,f"✅ تم، بعت له: تمام يا برنس روح شيك\nالأوردر: {o[2]}\nID: {o[0]}");return
  if uid==ADMIN and text in ("نور","يا نور"):ST[c]="ai";send(c,"🤖 أنا نور، معاك يا عبدو الملك 👑. قول عايز إيه؟\nلما تخلص اكتب: اقفل");return
  if uid==ADMIN and text in ("عبد الرحمن","عبدالرحمن","يا عبد الرحمن"):ST[c]="abdo_ai";send(c,"🔧 أنا عبد الرحمن، مسؤول صيانة البوت يا ملك 👑\nأصلح ولا أعدل؟ اختار، أو كلمني عادي وهرد عليك:",[[("🔧 أصلح حاجة","abdo_fix"),("✏️ أعدل حاجة","abdo_edit")],[("🔍 فحص البوت","abdo_test"),("📋 التقرير","abdo_report")]]);return
  if text=="اقفل" and ST.get(c) in ("ai","abdo_ai"):ST.pop(c,None);main(c);return
@@ -184,10 +150,7 @@ def extract_video(c,url,q=""):
  if d=="self_test" and uid==ADMIN:self_test(c);return
  if d=="broadcast" and uid==ADMIN:ST[c]="broadcast";send(c,"ابعت الرسالة:");return
  if d=="channel":edit(c,mid,"https://t.me/"+CHANNEL[1:],[[("🔙 رجوع","back")]]);return
- # === زرار الاستشارات الطبية ===
- if d=="medical":
-  ST[c]="medical";edit(c,mid,"🩺 استشارات طبية مع نور ✨\n\nايه العرض اللي عندك؟\nاكتبه زي كده:\nعندي صداع\nعندي سخونية\nعندي كحة\n\nونور هتقولك ده ممكن يكون ايه، وتعمل ايه، وتروح للصيدلي يديك ايه، وخلي الصيدلي يكتبلك الجرعة.",[[("🔙 رجوع","back")]]);return
- if d=="pay_info":edit(c,mid,"👑 انت المطور، كل حاجة ببلاش." if uid==ADMIN else f"💳 عايز تدفع لإيه؟\n\n🎮 ببجي -> حول وبعدين ابعت: اسكرين + الرقم + آي دي اللاعب\n👑 اشتراك شامل / أدوات -> حول وبعدين ابعت: اسكرين + الرقم\n\n💳 حول على فودافون كاش: {PAY_NUM}\nالاسم: {PAY_NAME}",[[("🎮 شحن بابجي","pubg"),("👑 اشتراك شامل - 350 جنيه","pay_all")],[("🔙 رجوع","back")]]);return
+ if d=="pay_info":edit(c,mid,"👑 انت المطور، كل حاجة ببلاش." if uid==ADMIN else f"💳 حول على فودافون كاش {PAY_NUM}\nالاسم: {PAY_NAME}\nوابعت اسكرين التحويل والرقم اللي حولت منه.",[[("🔙 رجوع","back")]]);return
  if d=="pay_all":pay(c,350,"all");return
  if d=="tools":tools(c,mid);return
  if d=="more":more(c,mid);return
@@ -296,9 +259,6 @@ def extract_video(c,url,q=""):
   if any(x in text for x in ["عدل","أعدل","اضيف","أضيف","ضيف","اصلح","أصلح","عايز"]):
    ST[c]=("abdo_request",text);send(c,"🔧 تمام يا ملك، فهمتك.\nابعتلي بقى بالظبط عايز تعدل ايه / تضيف ايه، اسم الزرار وبيعمل ايه، وأنا هجهز التعديل كله وهخلي الزرار يشتغل.");return
   send(c,ai_reply("عبد الرحمن","مسؤول صيانة أعطال البوت، اشرح العطل وحله ببساطة، ولو عبدو كلمك كلام عادي رد عليه عادي وسيب القايمة",text));return
- # === رد نور الطبي ===
- if s=="medical" and text:
-  ST.pop(c,None);send(c,medical_reply(text));return
  if s=="video":
   VID[uid]=VID.get(uid,0)+1;ST.pop(c,None)
   r=tg("sendPhoto",{"chat_id":c,"photo":"https://image.pollinations.ai/prompt/"+urllib.parse.quote(text),"caption":f"🎬 {text}"})
@@ -335,7 +295,10 @@ def extract_video(c,url,q=""):
   return
  if s=="m_html":send(c,re.sub("<[^>]+>"," ",text)[:3000]);return
  send(c,"استخدم القائمة 👇");main(c)
+
+# ===== شروط الاستخدام =====
 def terms_text():return "⚠️ شروط استخدام البوت ⚠️\nالبوت ده للأدوات المشروعة بس.\nممنوع تماما استخدامه في سرقة حسابات حد أو ابتزاز أو تهديد أو تشهير أو انتحال شخصية حد أو أذية أي حد.\nأي محاولة من دي = حظر نهائي من البوت.\nمطور البوت: الملك عبده"
+
 from http.server import BaseHTTPRequestHandler as _H
 import json as _j
 class handler(_H):
